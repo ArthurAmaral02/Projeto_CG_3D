@@ -271,6 +271,11 @@ void menuCallback(int opcao)
     sincronizarControles();
 }
 
+void aoFecharPrincipal()
+{
+    std::exit(0);
+}
+
 void exibir()
 {
     aplicacao().desenhar();
@@ -386,6 +391,7 @@ void registrarCallbacksJanela()
     glutDisplayFunc(exibir);
     glutMotionFunc(movimento);
     glutMouseWheelFunc(rodaMouse);
+    glutCloseFunc(aoFecharPrincipal);
     // Registrados pela GLUI para que ela continue recebendo os eventos.
     GLUI_Master.set_glutReshapeFunc(redimensionar);
     GLUI_Master.set_glutMouseFunc(mouse);
@@ -413,6 +419,9 @@ void criarInterface()
     new GLUI_Button(painel, "Sair", ID_SAIR, aoMudarControle);
 
     painel->set_main_gfx_window(aplicacao().janela);
+    glutSetWindow(painel->get_glut_window_id());
+    glutCloseFunc(aoFecharPrincipal);
+    glutSetWindow(aplicacao().janela);
 
     aplicacao().aoAtualizarInterface = atualizarInterface;
     atualizarInterface();

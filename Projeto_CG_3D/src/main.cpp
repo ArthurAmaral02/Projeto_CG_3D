@@ -27,6 +27,7 @@ int main(int argc, char** argv)
 
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
+    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_CONTINUE_EXECUTION);
 
     // Janela inicial de 800x700 (requisito: no minimo 600x600), redimensionavel.
     // Em telas baixas a altura diminui para caber, mas nunca abaixo de 600.

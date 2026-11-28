@@ -96,9 +96,29 @@ void aoCancelar(int)
     janela->hide();
 }
 
+void aoFecharDialogo()
+{
+    // A janela GLUT subjacente esta sendo destruida pelo FreeGLUT; desvincula
+    // da GLUI para recriar com seguranca na proxima abertura.
+    if (janela != nullptr) {
+        janela->unlink();
+        if (GLUI_Master.active_control_glui == janela) {
+            GLUI_Master.active_control = nullptr;
+            GLUI_Master.active_control_glui = nullptr;
+        }
+        janela = nullptr;
+        rotuloTitulo = nullptr;
+        rotuloPasta = nullptr;
+        rotuloAviso = nullptr;
+        navegador = nullptr;
+    }
+}
+
 void criarJanela()
 {
     janela = GLUI_Master.create_glui("Abrir arquivo", 0, 940, 120);
+    glutSetWindow(janela->get_glut_window_id());
+    glutCloseFunc(aoFecharDialogo);
 
     rotuloTitulo = new GLUI_StaticText(janela, "");
     rotuloPasta = new GLUI_StaticText(janela, "");
