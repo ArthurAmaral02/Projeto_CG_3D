@@ -116,7 +116,6 @@ void configuracaoPadrao()
     app.config.geradorUV = static_cast<int>(app.malha.possuiCoordTextura() ? GeradorUV::ArquivoOBJ
                                                                            : GeradorUV::Esferica);
     app.camera.resetar();
-    app.transformacoes.limpar();
     app.aplicarGeradorUV();
     GLUI_Master.sync_live_all();
 }
@@ -189,7 +188,6 @@ void definirEtapas()
 
     // --- Reflexao especular (Phong) ----------------------------------------
     etapas.push_back([] {
-        app.config.intensidadeEspecular = 1.0f;
         app.config.brilho = 4.0f;
         brilhoBaixo = capturar("06_shininess_4");
         app.config.brilho = 128.0f;
@@ -241,16 +239,9 @@ void definirEtapas()
                   "3d Sem vt no OBJ: coordenadas geradas automaticamente (esferica)");
         texEsferica = capturar("12_textura_esferica");
         const bool texturaNoQuadro = stats.texturaAtiva;
-
-        // Comparacao justa: o mesmo objeto solido branco, sem textura.
-        app.config.modoSuperficie = SUPERFICIE_SOLIDA;
-        app.config.corObjeto[0] = app.config.corObjeto[1] = app.config.corObjeto[2] = 1.0f;
-        const Imagem branco = capturar("12b_solido_branco");
-        app.config = Configuracao();
-        app.config.modoSuperficie = SUPERFICIE_TEXTURA;
-        verificar(texturaNoQuadro && diferenca(texEsferica, branco) > 2.0,
-                  "3d Textura mapeada na malha (madeira.jpg) x solido branco",
-                  "diferenca " + numero(diferenca(texEsferica, branco)));
+        verificar(texturaNoQuadro && diferenca(texEsferica, base) > 2.0,
+                  "3d Textura mapeada na malha (madeira.jpg) x solido",
+                  "diferenca " + numero(diferenca(texEsferica, base)));
 
         app.config.geradorUV = static_cast<int>(GeradorUV::Cilindrica);
         app.aplicarGeradorUV();
@@ -319,35 +310,6 @@ void definirEtapas()
     });
     etapas.push_back([] {});
 
-    // --- Transformacoes 3D (funcionalidade do projeto original) -------------
-    etapas.push_back([] {
-        configuracaoPadrao();
-        app.config.mostrarOriginal = 1;
-        app.transformacoes.rotacionar(1, 40.0);
-        app.transformacoes.escalar(1.0, 1.4, 1.0);
-        app.transformacoes.transladar(0.4, 0.0, 0.0);
-        app.transformacoes.refletir(0);
-        const Imagem img = capturar("20_transformacoes");
-        verificar(app.transformacoes.quantidade() == 4 &&
-                      app.transformacoes.matrizAcumulada().determinante3x3() < 0.0 &&
-                      diferenca(img, base) > 1.0,
-                  "Transformacoes 3D acumuladas (rotacao, escala, translacao, reflexao)");
-
-        const std::string saida = juntarCaminho(pasta, "bule_transformado.obj");
-        verificar(app.salvarModelo(saida) && arquivoExiste(saida), "Salvar OBJ transformado");
-    });
-
-    // --- Desenhos 2D do projeto original viram tubos 3D ---------------------
-    etapas.push_back([] {
-        const bool ok = app.carregarModelo(caminhoDoProjeto("desenhos/mario.obj"));
-        configuracaoPadrao();
-        app.config.modoSuperficie = SUPERFICIE_REFLEXAO;
-        capturar("21_mario_bezier_3d");
-        verificar(ok && app.malha.triangulos.size() > 1600,
-                  "Desenho Bezier 2D original (mario.obj) convertido em malha 3D",
-                  std::to_string(app.malha.triangulos.size()) + " triangulos");
-    });
-
     // --- Cena final de demonstracao ----------------------------------------
     etapas.push_back([] {
         app.carregarModelo(caminhoDoProjeto("modelos/bule.obj"));
@@ -355,7 +317,7 @@ void definirEtapas()
         app.config.modoSuperficie = SUPERFICIE_REFLEXAO;
         app.config.opacidade = 0.55f;
         app.config.luzes[1].ligada = 1;
-        capturar("22_demo_reflexo_translucido");
+        capturar("20_demo_reflexo_translucido");
     });
 }
 
@@ -387,6 +349,11 @@ void iniciarAutoteste(const std::string& pastaSaida)
     pasta = caminhoAbsoluto(pastaSaida);
     std::error_code ec;
     std::filesystem::create_directories(std::filesystem::path(pasta), ec);
+
+    etapas.clear();
+    etapaAtual = 0;
+    relatorio.clear();
+    falhas = 0;
 
     definirEtapas();
     glutTimerFunc(500, executarEtapa, 0);

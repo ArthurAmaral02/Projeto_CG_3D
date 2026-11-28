@@ -52,7 +52,6 @@ bool Aplicacao::carregarModelo(const std::string& caminho)
 
     malha = std::move(nova);
     caminhoModelo = caminho;
-    transformacoes.limpar();
 
     // Usa os vt do arquivo quando existem; sem vt, mantem a projecao
     // automatica escolhida (esferica se a escolha anterior era "OBJ (vt)").
@@ -72,9 +71,16 @@ bool Aplicacao::carregarModelo(const std::string& caminho)
     }
     informar(msg);
 
-    // Textura indicada pelo .mtl ou com o mesmo nome do .obj.
+    // Textura indicada pelo .mtl ou com o mesmo nome do .obj. Se o modelo
+    // anterior carregou textura propria automaticamente e o novo nao tem,
+    // volta para a textura padrao em vez de herdar a do outro modelo.
     if (!malha.arquivoTextura.empty()) {
-        carregarTextura(malha.arquivoTextura);
+        if (carregarTextura(malha.arquivoTextura)) {
+            texturaDoModelo = true;
+        }
+    } else if (texturaDoModelo) {
+        carregarTextura(caminhoDoProjeto(TEXTURA_PADRAO));
+        texturaDoModelo = false;
     }
 
     solicitarRedesenho();
@@ -91,40 +97,10 @@ bool Aplicacao::carregarTextura(const std::string& caminho)
         return false;
     }
 
+    texturaDoModelo = false;
     informar(msg);
     solicitarRedesenho();
     return true;
-}
-
-bool Aplicacao::carregarMapaAmbiente(const std::string& caminho)
-{
-    std::string msg;
-    glutSetWindow(janela);
-
-    if (!mapaAmbiente.carregarArquivo(caminho, msg)) {
-        informar("Erro: " + msg);
-        return false;
-    }
-
-    informar("Mapa de ambiente: " + msg);
-    solicitarRedesenho();
-    return true;
-}
-
-bool Aplicacao::salvarModelo(const std::string& caminho)
-{
-    // As transformacoes sao feitas no espaco normalizado (objeto no raio 1).
-    // Para salvar nas unidades originais: M = N^-1 * T * N.
-    const Vetor3 c = malha.centro();
-    const double r = std::max(malha.raio(), 1e-6f);
-    const Matriz4 normalizar = Matriz4::escala(1.0 / r, 1.0 / r, 1.0 / r) * Matriz4::translacao(-c.x, -c.y, -c.z);
-    const Matriz4 desnormalizar = Matriz4::translacao(c.x, c.y, c.z) * Matriz4::escala(r, r, r);
-
-    std::string msg;
-    const bool ok = salvarObj(caminho, malha,
-                              desnormalizar * transformacoes.matrizAcumulada() * normalizar, msg);
-    informar(ok ? msg : "Erro: " + msg);
-    return ok;
 }
 
 void Aplicacao::aplicarGeradorUV()
@@ -140,18 +116,9 @@ void Aplicacao::aplicarGeradorUV()
     solicitarRedesenho();
 }
 
-void Aplicacao::resetarTransformacoes()
-{
-    transformacoes.limpar();
-    informar("Transformacoes resetadas.");
-    solicitarRedesenho();
-}
-
 void Aplicacao::desenhar()
 {
-    const Textura& ambiente = mapaAmbiente.valida() ? mapaAmbiente : visualizacao.mapaAmbientePadrao();
-
-    visualizacao.desenhar(config, camera, transformacoes.matrizAcumulada(), texturaObjeto, ambiente);
+    visualizacao.desenhar(config, camera, texturaObjeto, visualizacao.mapaAmbientePadrao());
 }
 
 void Aplicacao::redimensionar(int largura, int altura)

@@ -58,25 +58,11 @@ def marmore() -> Image.Image:
     return Image.fromarray(rgb.astype(np.uint8), "RGB")
 
 
-def ambiente_por_do_sol() -> Image.Image:
-    """Mapa de reflexao esferico alternativo: ceu de por do sol sobre o mar (PNG)."""
-    s, t = np.meshgrid(np.linspace(-1, 1, TAM), np.linspace(1, -1, TAM))
-    r2 = np.clip(s * s + t * t, 0, 1)
-    nz = np.sqrt(1 - r2)
-    rx, ry, rz = 2 * nz * s, 2 * nz * t, 2 * nz * nz - 1
-    ceu = np.stack([0.98 - ry * 0.7, 0.55 - ry * 0.25, 0.30 + ry * 0.5], axis=-1)
-    sol = np.exp(-((rx - 0.0) ** 2 + (ry - 0.12) ** 2 + (rz + 0.95) ** 2) * 40)[..., None]
-    mar = np.stack([0.10 + 0 * ry, 0.18 + 0 * ry, 0.30 + 0 * ry], axis=-1) * (1 + ry[..., None])
-    rgb = np.where(ry[..., None] >= 0, ceu + sol * np.array([1.0, 0.9, 0.6]), mar)
-    return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8), "RGB")
-
-
 def main() -> None:
     PASTA.mkdir(exist_ok=True)
     madeira().save(PASTA / "madeira.jpg", quality=90)
     xadrez().save(PASTA / "xadrez.bmp")
     marmore().save(PASTA / "marmore.png")
-    ambiente_por_do_sol().save(PASTA / "ambiente_por_do_sol.png")
     print("Texturas geradas em", PASTA)
 
 

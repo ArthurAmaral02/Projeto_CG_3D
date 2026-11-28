@@ -10,8 +10,12 @@ void ordenarTriangulosPorProfundidade(const std::vector<float>& posicoesCantos,
     const std::size_t quantidade = posicoesCantos.size() / 9;
 
     // Profundidade = z do centroide no espaco da camera. A camera olha para
-    // -z, entao quanto mais negativo, mais distante.
-    std::vector<float> profundidade(quantidade);
+    // -z, entao quanto mais negativo, mais distante. Buffers reutilizados entre quadros.
+    thread_local std::vector<float> profundidade;
+    thread_local std::vector<unsigned int> ordem;
+
+    profundidade.resize(quantidade);
+    ordem.resize(quantidade);
 
     for (std::size_t t = 0; t < quantidade; ++t) {
         const float* p = &posicoesCantos[t * 9];
@@ -23,7 +27,6 @@ void ordenarTriangulosPorProfundidade(const std::vector<float>& posicoesCantos,
             modelView[2] * cx + modelView[6] * cy + modelView[10] * cz + modelView[14]);
     }
 
-    std::vector<unsigned int> ordem(quantidade);
     std::iota(ordem.begin(), ordem.end(), 0u);
 
     std::sort(ordem.begin(), ordem.end(), [&](unsigned int a, unsigned int b) {

@@ -52,14 +52,11 @@
   <ItemGroup>
     <ClCompile Include="..\tests\testes.cpp" />
     <ClCompile Include="..\src\ArquivoOBJ.cpp" />
-    <ClCompile Include="..\src\Bezier.cpp" />
     <ClCompile Include="..\src\Caminhos.cpp" />
     <ClCompile Include="..\src\CoordenadasTextura.cpp" />
     <ClCompile Include="..\src\Imagem.cpp" />
     <ClCompile Include="..\src\Malha.cpp" />
-    <ClCompile Include="..\src\Matriz4.cpp" />
     <ClCompile Include="..\src\OrdenacaoProfundidade.cpp" />
-    <ClCompile Include="..\src\Transformacoes.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

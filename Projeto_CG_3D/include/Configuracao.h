@@ -35,13 +35,8 @@ struct Configuracao {
 
     float opacidade = 1.0f;              // 0 = invisivel, 1 = opaco
     float brilho = 48.0f;                // expoente especular (shininess) 1..128
-    float intensidadeEspecular = 0.8f;   // 0..1
-    float corObjeto[3] = {0.80f, 0.38f, 0.22f};
 
-    int mostrarPiso = 1;
-    int mostrarEixos = 0;
     int mostrarLuzes = 1;
-    int mostrarOriginal = 0;  // contorno (aramado) do objeto sem transformacoes
 };
 
 #endif

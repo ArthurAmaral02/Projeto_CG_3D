@@ -1,8 +1,6 @@
 #include "ArquivoOBJ.h"
 
-#include "Bezier.h"
 #include "Caminhos.h"
-#include "Ponto.h"
 
 #include <cstdlib>
 #include <fstream>
@@ -128,7 +126,6 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
     Malha nova;
     nova.nome = nomeArquivo(caminho);
 
-    std::vector<std::vector<Ponto>> gruposControle(1);  // para arquivos 2D antigos
     std::string arquivoMtl;
     std::string linha;
     int numeroLinha = 0;
@@ -136,21 +133,29 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
     while (std::getline(arquivo, linha)) {
         ++numeroLinha;
 
+        if (numeroLinha == 1 && linha.size() >= 3 &&
+            static_cast<unsigned char>(linha[0]) == 0xEF &&
+            static_cast<unsigned char>(linha[1]) == 0xBB &&
+            static_cast<unsigned char>(linha[2]) == 0xBF) {
+            linha.erase(0, 3);
+        }
+
+        const std::size_t comentario = linha.find('#');
+        if (comentario != std::string::npos) {
+            linha.resize(comentario);
+        }
+
         std::istringstream leitor(linha);
         std::string tipo;
         leitor >> tipo;
 
         if (tipo == "v") {
             Vetor3 p;
-            if (!(leitor >> p.x >> p.y)) {
+            if (!(leitor >> p.x >> p.y >> p.z)) {
                 mensagem = "Vertice invalido na linha " + std::to_string(numeroLinha);
                 return false;
             }
-            if (!(leitor >> p.z)) {
-                p.z = 0.0f;  // arquivos 2D do projeto original
-            }
             nova.vertices.push_back(p);
-            gruposControle.back().push_back(Ponto{p.x, p.y});
         }
         else if (tipo == "vt") {
             Vetor2 t;
@@ -191,25 +196,11 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
         else if (tipo == "mtllib") {
             arquivoMtl = removerEspacos(linha.substr(linha.find("mtllib") + 6));
         }
-        else if (tipo == "o" || tipo == "g" || (!tipo.empty() && tipo[0] == '#')) {
-            // Novo grupo de pontos de controle (so importa para arquivos 2D).
-            if (!gruposControle.back().empty()) {
-                gruposControle.emplace_back();
-            }
-        }
     }
 
     if (nova.triangulos.empty()) {
-        // Arquivo do projeto 2D: pontos de controle de curvas de Bezier.
-        const auto curvas = organizarCurvas(gruposControle);
-
-        if (curvas.empty()) {
-            mensagem = "O arquivo nao possui faces nem curvas de Bezier: " + caminho;
-            return false;
-        }
-
-        gerarMalhaTubular(curvas, nova);
-        nova.nome += " (curvas Bezier -> tubos 3D)";
+        mensagem = "O arquivo nao possui faces triangulaveis: " + caminho;
+        return false;
     }
 
     if (!arquivoMtl.empty()) {
@@ -229,63 +220,5 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
            << (malha.possuiCoordTextura() ? ", com vt" : ", sem vt");
     mensagem = resumo.str();
 
-    return true;
-}
-
-bool salvarObj(const std::string& caminho,
-               const Malha& malha,
-               const Matriz4& transformacao,
-               std::string& mensagem)
-{
-    if (malha.vazia()) {
-        mensagem = "Nenhuma malha carregada para salvar.";
-        return false;
-    }
-
-    std::ofstream arquivo(caminho);
-
-    if (!arquivo) {
-        mensagem = "Erro ao criar o arquivo: " + caminho;
-        return false;
-    }
-
-    // Reflexoes invertem a orientacao: a ordem dos cantos e trocada para
-    // manter as normais apontando para fora.
-    const bool inverterOrdem = transformacao.determinante3x3() < 0.0;
-    const bool comTextura = malha.possuiCoordTextura();
-
-    arquivo << "# Arquivo gerado pelo Visualizador 3D (Projeto_CG_3D)\n";
-    arquivo << "# " << malha.vertices.size() << " vertices, "
-            << malha.triangulos.size() << " triangulos\n\n";
-
-    for (const Vetor3& v : malha.vertices) {
-        const Vetor3 p = transformacao.transformarPonto(v);
-        arquivo << "v " << p.x << ' ' << p.y << ' ' << p.z << '\n';
-    }
-
-    if (comTextura) {
-        for (const Vetor2& t : malha.coordTextura) {
-            arquivo << "vt " << t.u << ' ' << t.v << '\n';
-        }
-    }
-
-    for (const Triangulo& t : malha.triangulos) {
-        const int ordem[3] = {0, inverterOrdem ? 2 : 1, inverterOrdem ? 1 : 2};
-        arquivo << 'f';
-        for (int k : ordem) {
-            arquivo << ' ' << (t.v[k] + 1);
-            if (comTextura) {
-                arquivo << '/' << (t.vt[k] + 1);
-            }
-        }
-        arquivo << '\n';
-    }
-
-    if (!arquivo) {
-        mensagem = "Erro ao escrever o arquivo: " + caminho;
-        return false;
-    }
-
-    mensagem = "Malha salva em: " + caminho;
     return true;
 }

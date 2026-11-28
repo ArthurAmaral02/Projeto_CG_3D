@@ -25,8 +25,8 @@ GLUI_SRC := $(wildcard third_party/glui/src/*.cpp)
 GLUI_OBJ := $(GLUI_SRC:third_party/glui/src/%.cpp=build/glui/%.o)
 
 # Modulos sem OpenGL usados pelos testes unitarios
-NUCLEO   := ArquivoOBJ Bezier Caminhos CoordenadasTextura Imagem Malha Matriz4 \
-            OrdenacaoProfundidade Transformacoes
+NUCLEO   := ArquivoOBJ Caminhos CoordenadasTextura Imagem Malha \
+            OrdenacaoProfundidade
 TEST_OBJ := build/tests/testes.o $(NUCLEO:%=build/app/%.o)
 
 DEPS     := $(APP_OBJ:.o=.d) $(GLUI_OBJ:.o=.d) build/tests/testes.d

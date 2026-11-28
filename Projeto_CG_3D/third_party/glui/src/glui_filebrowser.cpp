@@ -87,6 +87,8 @@ void GLUI_FileBrowser::dir_list_callback(GLUI_Control *glui_object) {
         SetCurrentDirectory(selected.c_str()+1);
 #endif
         me->fbreaddir(".");
+        me->file.clear();
+        me->execute_callback();
       }
     } else {
       me->file = selected;

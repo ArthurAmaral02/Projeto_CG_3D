@@ -43,6 +43,10 @@ function Invoke-Compilar {
     Write-Host "MSBuild: $msbuild"
     & $msbuild $Solucao /m /nologo /verbosity:minimal "/p:Configuration=$Configuracao" '/p:Platform=x64'
     if ($LASTEXITCODE -ne 0) { throw "Falha na compilacao (codigo $LASTEXITCODE)." }
+    foreach ($bin in @('visualizador3d.exe', 'testes.exe')) {
+        $caminhoBin = Join-Path $Saida $bin
+        if (-not (Test-Path $caminhoBin)) { throw "Binario esperado nao encontrado: $caminhoBin" }
+    }
     Write-Host "Compilado em $Saida"
 }
 

@@ -5,7 +5,6 @@
 #include "Configuracao.h"
 #include "Malha.h"
 #include "Textura.h"
-#include "Transformacoes.h"
 #include "Visualizacao.h"
 
 #include <string>
@@ -21,14 +20,12 @@ public:
 
     Configuracao config;
     Camera camera;
-    PilhaTransformacoes transformacoes;
     Visualizacao visualizacao;
 
     Malha malha;
     std::string caminhoModelo;
 
     Textura texturaObjeto;
-    Textura mapaAmbiente;  // vazio = usa o mapa padrao da Visualizacao
 
     // Inicializa OpenGL e carrega modelo/textura padrao. Deve ser chamada
     // depois de criar a janela.
@@ -36,11 +33,8 @@ public:
 
     bool carregarModelo(const std::string& caminho);
     bool carregarTextura(const std::string& caminho);
-    bool carregarMapaAmbiente(const std::string& caminho);
-    bool salvarModelo(const std::string& caminho);
 
     void aplicarGeradorUV();  // chamado quando o seletor de coordenadas muda
-    void resetarTransformacoes();
 
     void desenhar();
     void redimensionar(int largura, int altura);
@@ -55,6 +49,7 @@ public:
 
 private:
     std::string ultimaMensagem;
+    bool texturaDoModelo = false;
 };
 
 Aplicacao& aplicacao();

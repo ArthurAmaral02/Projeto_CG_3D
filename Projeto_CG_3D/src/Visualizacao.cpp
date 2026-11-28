@@ -73,10 +73,10 @@ void Visualizacao::definirMalha(const Malha& malha)
     }
 
     // Centraliza na origem e escala para o objeto caber numa esfera de raio 1.
-    const Vetor3 c = malha.centro();
+    centroModelo = malha.centro();
     const float r = std::max(malha.raio(), 1e-6f);
-    normalizacao = Matriz4::escala(1.0 / r, 1.0 / r, 1.0 / r) * Matriz4::translacao(-c.x, -c.y, -c.z);
-    pisoY = (malha.minimo.y - c.y) / r - 0.002f;
+    escalaModelo = 1.0f / r;
+    pisoY = (malha.minimo.y - centroModelo.y) * escalaModelo - 0.002f;
 
     definirGeradorUV(malha, geradorAtual);
 }
@@ -160,21 +160,6 @@ void Visualizacao::desenharPiso()
     glDisable(GL_TEXTURE_2D);
 }
 
-void Visualizacao::desenharEixos()
-{
-    glDisable(GL_LIGHTING);
-    glLineWidth(2.0f);
-
-    glBegin(GL_LINES);
-    glColor3f(0.9f, 0.2f, 0.2f); glVertex3f(0, 0, 0); glVertex3f(1.5f, 0, 0);
-    glColor3f(0.2f, 0.8f, 0.2f); glVertex3f(0, 0, 0); glVertex3f(0, 1.5f, 0);
-    glColor3f(0.2f, 0.4f, 1.0f); glVertex3f(0, 0, 0); glVertex3f(0, 0, 1.5f);
-    glEnd();
-
-    glLineWidth(1.0f);
-    glEnable(GL_LIGHTING);
-}
-
 void Visualizacao::desenharMarcadoresLuz(const Configuracao& config)
 {
     glDisable(GL_LIGHTING);
@@ -206,41 +191,26 @@ void Visualizacao::desenharMarcadoresLuz(const Configuracao& config)
     glEnable(GL_LIGHTING);
 }
 
-void Visualizacao::desenharContornoOriginal()
-{
-    glDisable(GL_LIGHTING);
-    glColor4f(0.75f, 0.78f, 0.85f, 1.0f);
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glVertexPointer(3, GL_FLOAT, 0, posicoes.data());
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(posicoes.size() / 3));
-    glDisableClientState(GL_VERTEX_ARRAY);
-
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    glEnable(GL_LIGHTING);
-}
-
 void Visualizacao::desenharObjeto(const Configuracao& config,
                                   const Textura& texturaObjeto,
-                                  const Textura& mapaAmbiente,
-                                  bool orientacaoInvertida)
+                                  const Textura& mapaAmbiente)
 {
     const float alfa = std::clamp(config.opacidade, 0.0f, 1.0f);
 
-    // Cor do material: solida usa a cor escolhida; textura e reflexao usam
-    // branco para que as cores da imagem aparecam sem tingimento.
+    // Cor do material: textura e reflexao validas usam branco para nao tingir
+    // a imagem; modo solido (ou textura ausente) usa cor monocromatica padrao.
+    const bool usarTextura = config.modoSuperficie == SUPERFICIE_TEXTURA && texturaObjeto.valida();
+    const bool usarReflexao = config.modoSuperficie == SUPERFICIE_REFLEXAO && mapaAmbiente.valida();
     float difusa[4] = {1.0f, 1.0f, 1.0f, alfa};
-    if (config.modoSuperficie == SUPERFICIE_SOLIDA) {
-        difusa[0] = config.corObjeto[0];
-        difusa[1] = config.corObjeto[1];
-        difusa[2] = config.corObjeto[2];
+    if (!usarTextura && !usarReflexao) {
+        difusa[0] = 0.80f;
+        difusa[1] = 0.38f;
+        difusa[2] = 0.22f;
     }
-    definirMaterial(difusa, config.intensidadeEspecular, config.brilho);
+    definirMaterial(difusa, 0.85f, config.brilho);
     ultimoQuadro.brilho = config.brilho;
 
-    // Reflexoes (determinante negativo) invertem a ordem dos cantos na tela.
-    glFrontFace(orientacaoInvertida ? GL_CW : GL_CCW);
+    glFrontFace(GL_CCW);
 
     // Sombreamento: flat usa a normal da face; smooth usa normais medias por
     // vertice interpoladas (Gouraud).
@@ -256,14 +226,14 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
     ultimoQuadro.texturaAtiva = false;
     ultimoQuadro.reflexaoEsferica = false;
 
-    if (config.modoSuperficie == SUPERFICIE_TEXTURA && texturaObjeto.valida()) {
+    if (usarTextura) {
         glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, texturaObjeto.identificador());
         glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         glTexCoordPointer(2, GL_FLOAT, 0, coordenadasUV.data());
         ultimoQuadro.texturaAtiva = true;
     }
-    else if (config.modoSuperficie == SUPERFICIE_REFLEXAO && mapaAmbiente.valida()) {
+    else if (usarReflexao) {
         // Mapeamento de reflexao: as coordenadas vem do vetor refletido no
         // espaco da camera (GL_SPHERE_MAP), simulando um metal espelhado.
         glEnable(GL_TEXTURE_2D);
@@ -318,7 +288,6 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
 
 void Visualizacao::desenhar(const Configuracao& config,
                             const Camera& camera,
-                            const Matriz4& transformacao,
                             const Textura& texturaObjeto,
                             const Textura& mapaAmbiente)
 {
@@ -339,12 +308,7 @@ void Visualizacao::desenhar(const Configuracao& config,
     configurarLuzes(config);
 
     // 1) Elementos opacos.
-    if (config.mostrarPiso) {
-        desenharPiso();
-    }
-    if (config.mostrarEixos) {
-        desenharEixos();
-    }
+    desenharPiso();
     if (config.mostrarLuzes) {
         desenharMarcadoresLuz(config);
     }
@@ -353,20 +317,10 @@ void Visualizacao::desenhar(const Configuracao& config,
         return;
     }
 
-    glPushMatrix();
-
-    if (config.mostrarOriginal) {
-        glPushMatrix();
-        glMultMatrixd(normalizacao.m);
-        desenharContornoOriginal();
-        glPopMatrix();
-    }
-
     // 2) Objeto (por ultimo, pois pode ser translucido).
-    // Matriz do objeto = transformacoes do usuario * normalizacao.
-    glMultMatrixd(transformacao.m);
-    glMultMatrixd(normalizacao.m);
-    desenharObjeto(config, texturaObjeto, mapaAmbiente, transformacao.determinante3x3() < 0.0);
-
+    glPushMatrix();
+    glScalef(escalaModelo, escalaModelo, escalaModelo);
+    glTranslatef(-centroModelo.x, -centroModelo.y, -centroModelo.z);
+    desenharObjeto(config, texturaObjeto, mapaAmbiente);
     glPopMatrix();
 }
