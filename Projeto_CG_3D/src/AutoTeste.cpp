@@ -350,6 +350,11 @@ void iniciarAutoteste(const std::string& pastaSaida)
     std::error_code ec;
     std::filesystem::create_directories(std::filesystem::path(pasta), ec);
 
+    etapas.clear();
+    etapaAtual = 0;
+    relatorio.clear();
+    falhas = 0;
+
     definirEtapas();
     glutTimerFunc(500, executarEtapa, 0);
 }
