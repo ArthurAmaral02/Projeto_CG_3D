@@ -38,10 +38,15 @@ void mudarPasta(const std::string& pasta)
     std::filesystem::current_path(std::filesystem::path(pasta), ec);
 }
 
+void atualizarRotuloPasta()
+{
+    rotuloPasta->set_text(("Pasta: " + encurtar(diretorioAtual(), 52)).c_str());
+}
+
 void atualizarListagem()
 {
     navegador->fbreaddir(".");
-    rotuloPasta->set_text(("Pasta: " + encurtar(diretorioAtual(), 52)).c_str());
+    atualizarRotuloPasta();
 }
 
 void aoEscolherItem(int)
@@ -49,6 +54,9 @@ void aoEscolherItem(int)
     std::string item = navegador->get_file();
 
     if (item.empty()) {
+        // No Windows a GLUI muda de pasta internamente e notifica com file vazio.
+        atualizarRotuloPasta();
+        rotuloAviso->set_text("");
         return;
     }
 
