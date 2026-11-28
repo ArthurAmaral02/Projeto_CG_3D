@@ -49,6 +49,7 @@ public:
 
 private:
     std::string ultimaMensagem;
+    bool texturaDoModelo = false;
 };
 
 Aplicacao& aplicacao();

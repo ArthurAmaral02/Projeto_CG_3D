@@ -71,9 +71,16 @@ bool Aplicacao::carregarModelo(const std::string& caminho)
     }
     informar(msg);
 
-    // Textura indicada pelo .mtl ou com o mesmo nome do .obj.
+    // Textura indicada pelo .mtl ou com o mesmo nome do .obj. Se o modelo
+    // anterior carregou textura propria automaticamente e o novo nao tem,
+    // volta para a textura padrao em vez de herdar a do outro modelo.
     if (!malha.arquivoTextura.empty()) {
-        carregarTextura(malha.arquivoTextura);
+        if (carregarTextura(malha.arquivoTextura)) {
+            texturaDoModelo = true;
+        }
+    } else if (texturaDoModelo) {
+        carregarTextura(caminhoDoProjeto(TEXTURA_PADRAO));
+        texturaDoModelo = false;
     }
 
     solicitarRedesenho();
@@ -90,6 +97,7 @@ bool Aplicacao::carregarTextura(const std::string& caminho)
         return false;
     }
 
+    texturaDoModelo = false;
     informar(msg);
     solicitarRedesenho();
     return true;
