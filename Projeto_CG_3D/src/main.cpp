@@ -48,12 +48,13 @@ int main(int argc, char** argv)
     app.inicializar();
     criarInterface();
 
-    // Opcao apenas para testes automatizados (ver docs/DOCUMENTACAO.md).
+    // Opcao exclusiva para testes automatizados (execucao normal nao usa CLI).
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--autoteste") == 0) {
             const std::string pasta = (i + 1 < argc) ? argv[i + 1] : caminhoDoProjeto("build/autoteste");
             std::cout << "Executando autoteste. Capturas em: " << pasta << std::endl;
             iniciarAutoteste(pasta);
+            break;
         }
     }
 

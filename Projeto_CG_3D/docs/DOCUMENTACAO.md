@@ -544,6 +544,9 @@ O projeto é considerado aprovado quando:
 - O alfa das imagens de textura é ignorado: a opacidade vem só do slider (o
   `spot.png`, por exemplo, tem alfa sem significado de transparência).
 - Não há sombras projetadas (não fazem parte dos requisitos).
+- O executável no Windows usa subsistema `Console` apenas para exibir logs de
+  diagnóstico e a saída do `--autoteste`; toda a operação do visualizador é
+  feita exclusivamente pela interface gráfica.
 - O navegador de arquivos da GLUI é simples (lista da pasta, duplo clique); no
   Windows há também o diálogo nativo.
 - Em telas com escala de 150%, o painel GLUI fica com fonte pequena, pois a
