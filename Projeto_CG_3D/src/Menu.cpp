@@ -130,6 +130,12 @@ void aoMudarControle(int id)
             sincronizarControles();
             break;
 
+        case ID_REDESENHAR:
+            if (app.config.modoSuperficie == SUPERFICIE_TEXTURA && !app.texturaObjeto.valida()) {
+                app.informar("Nenhuma textura carregada: escolha uma imagem.");
+            }
+            break;
+
         case ID_RESETAR_CAMERA:
             app.camera.resetar();
             break;
@@ -260,7 +266,12 @@ void menuCallback(int opcao)
         case MENU_FLAT:      c.sombreamento = SOMBREAMENTO_FLAT; break;
         case MENU_SMOOTH:    c.sombreamento = SOMBREAMENTO_SMOOTH; break;
         case MENU_SOLIDO:    c.modoSuperficie = SUPERFICIE_SOLIDA; break;
-        case MENU_TEXTURA:   c.modoSuperficie = SUPERFICIE_TEXTURA; break;
+        case MENU_TEXTURA:
+            c.modoSuperficie = SUPERFICIE_TEXTURA;
+            if (!aplicacao().texturaObjeto.valida()) {
+                aplicacao().informar("Nenhuma textura carregada: escolha uma imagem.");
+            }
+            break;
         case MENU_REFLEXAO:  c.modoSuperficie = SUPERFICIE_REFLEXAO; break;
         case MENU_LUZ_1:     c.luzes[0].ligada = !c.luzes[0].ligada; break;
         case MENU_LUZ_2:     c.luzes[1].ligada = !c.luzes[1].ligada; break;

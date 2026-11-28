@@ -197,10 +197,12 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
 {
     const float alfa = std::clamp(config.opacidade, 0.0f, 1.0f);
 
-    // Cor do material: solida usa cor monocromatica padrao; textura e reflexao
-    // usam branco para que as cores da imagem aparecam sem tingimento.
+    // Cor do material: textura e reflexao validas usam branco para nao tingir
+    // a imagem; modo solido (ou textura ausente) usa cor monocromatica padrao.
+    const bool usarTextura = config.modoSuperficie == SUPERFICIE_TEXTURA && texturaObjeto.valida();
+    const bool usarReflexao = config.modoSuperficie == SUPERFICIE_REFLEXAO && mapaAmbiente.valida();
     float difusa[4] = {1.0f, 1.0f, 1.0f, alfa};
-    if (config.modoSuperficie == SUPERFICIE_SOLIDA) {
+    if (!usarTextura && !usarReflexao) {
         difusa[0] = 0.80f;
         difusa[1] = 0.38f;
         difusa[2] = 0.22f;
@@ -224,14 +226,14 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
     ultimoQuadro.texturaAtiva = false;
     ultimoQuadro.reflexaoEsferica = false;
 
-    if (config.modoSuperficie == SUPERFICIE_TEXTURA && texturaObjeto.valida()) {
+    if (usarTextura) {
         glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, texturaObjeto.identificador());
         glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         glTexCoordPointer(2, GL_FLOAT, 0, coordenadasUV.data());
         ultimoQuadro.texturaAtiva = true;
     }
-    else if (config.modoSuperficie == SUPERFICIE_REFLEXAO && mapaAmbiente.valida()) {
+    else if (usarReflexao) {
         // Mapeamento de reflexao: as coordenadas vem do vetor refletido no
         // espaco da camera (GL_SPHERE_MAP), simulando um metal espelhado.
         glEnable(GL_TEXTURE_2D);
