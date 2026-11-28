@@ -5,7 +5,6 @@
 #include "Configuracao.h"
 #include "CoordenadasTextura.h"
 #include "Malha.h"
-#include "Matriz4.h"
 #include "Textura.h"
 
 #include <cstddef>
@@ -43,7 +42,6 @@ public:
 
     void desenhar(const Configuracao& config,
                   const Camera& camera,
-                  const Matriz4& transformacao,
                   const Textura& texturaObjeto,
                   const Textura& mapaAmbiente);
 
@@ -60,11 +58,9 @@ private:
     void desenharPiso();
     void desenharEixos();
     void desenharMarcadoresLuz(const Configuracao& config);
-    void desenharContornoOriginal();
     void desenharObjeto(const Configuracao& config,
                         const Textura& texturaObjeto,
-                        const Textura& mapaAmbiente,
-                        bool orientacaoInvertida);
+                        const Textura& mapaAmbiente);
 
     int larguraJanela = 1;
     int alturaJanela = 1;
@@ -76,7 +72,8 @@ private:
     std::vector<float> coordenadasUV;   // uv
     std::vector<unsigned int> indicesOrdenados;
 
-    Matriz4 normalizacao;  // centraliza e escala a malha para caber no raio 1
+    Vetor3 centroModelo;
+    float escalaModelo = 1.0f;
     float pisoY = -1.0f;
     GeradorUV geradorAtual = GeradorUV::Esferica;
 

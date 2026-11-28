@@ -52,7 +52,6 @@ bool Aplicacao::carregarModelo(const std::string& caminho)
 
     malha = std::move(nova);
     caminhoModelo = caminho;
-    transformacoes.limpar();
 
     // Usa os vt do arquivo quando existem; sem vt, mantem a projecao
     // automatica escolhida (esferica se a escolha anterior era "OBJ (vt)").
@@ -111,22 +110,6 @@ bool Aplicacao::carregarMapaAmbiente(const std::string& caminho)
     return true;
 }
 
-bool Aplicacao::salvarModelo(const std::string& caminho)
-{
-    // As transformacoes sao feitas no espaco normalizado (objeto no raio 1).
-    // Para salvar nas unidades originais: M = N^-1 * T * N.
-    const Vetor3 c = malha.centro();
-    const double r = std::max(malha.raio(), 1e-6f);
-    const Matriz4 normalizar = Matriz4::escala(1.0 / r, 1.0 / r, 1.0 / r) * Matriz4::translacao(-c.x, -c.y, -c.z);
-    const Matriz4 desnormalizar = Matriz4::translacao(c.x, c.y, c.z) * Matriz4::escala(r, r, r);
-
-    std::string msg;
-    const bool ok = salvarObj(caminho, malha,
-                              desnormalizar * transformacoes.matrizAcumulada() * normalizar, msg);
-    informar(ok ? msg : "Erro: " + msg);
-    return ok;
-}
-
 void Aplicacao::aplicarGeradorUV()
 {
     visualizacao.definirGeradorUV(malha, static_cast<GeradorUV>(config.geradorUV));
@@ -140,18 +123,11 @@ void Aplicacao::aplicarGeradorUV()
     solicitarRedesenho();
 }
 
-void Aplicacao::resetarTransformacoes()
-{
-    transformacoes.limpar();
-    informar("Transformacoes resetadas.");
-    solicitarRedesenho();
-}
-
 void Aplicacao::desenhar()
 {
     const Textura& ambiente = mapaAmbiente.valida() ? mapaAmbiente : visualizacao.mapaAmbientePadrao();
 
-    visualizacao.desenhar(config, camera, transformacoes.matrizAcumulada(), texturaObjeto, ambiente);
+    visualizacao.desenhar(config, camera, texturaObjeto, ambiente);
 }
 
 void Aplicacao::redimensionar(int largura, int altura)

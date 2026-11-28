@@ -36,9 +36,6 @@
     <ClCompile Include="..\src\Malha.cpp">
       <Filter>Codigo-fonte</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\Matriz4.cpp">
-      <Filter>Codigo-fonte</Filter>
-    </ClCompile>
     <ClCompile Include="..\src\Menu.cpp">
       <Filter>Codigo-fonte</Filter>
     </ClCompile>
@@ -46,9 +43,6 @@
       <Filter>Codigo-fonte</Filter>
     </ClCompile>
     <ClCompile Include="..\src\Textura.cpp">
-      <Filter>Codigo-fonte</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\Transformacoes.cpp">
       <Filter>Codigo-fonte</Filter>
     </ClCompile>
     <ClCompile Include="..\src\Visualizacao.cpp">
@@ -89,9 +83,6 @@
     <ClInclude Include="..\include\Malha.h">
       <Filter>Cabecalhos</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\Matriz4.h">
-      <Filter>Cabecalhos</Filter>
-    </ClInclude>
     <ClInclude Include="..\include\Menu.h">
       <Filter>Cabecalhos</Filter>
     </ClInclude>
@@ -102,9 +93,6 @@
       <Filter>Cabecalhos</Filter>
     </ClInclude>
     <ClInclude Include="..\include\Textura.h">
-      <Filter>Cabecalhos</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\Transformacoes.h">
       <Filter>Cabecalhos</Filter>
     </ClInclude>
     <ClInclude Include="..\include\Vetor.h">

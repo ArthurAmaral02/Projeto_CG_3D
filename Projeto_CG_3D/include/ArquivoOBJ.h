@@ -2,7 +2,6 @@
 #define ARQUIVO_OBJ_H
 
 #include "Malha.h"
-#include "Matriz4.h"
 
 #include <string>
 
@@ -16,11 +15,5 @@
 //
 // Em caso de erro retorna false e preenche "mensagem"; a malha nao e alterada.
 bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem);
-
-// Salva a malha aplicando a matriz "transformacao" aos vertices.
-bool salvarObj(const std::string& caminho,
-               const Malha& malha,
-               const Matriz4& transformacao,
-               std::string& mensagem);
 
 #endif

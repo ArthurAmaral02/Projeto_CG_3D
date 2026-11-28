@@ -60,11 +60,9 @@
     <ClCompile Include="..\src\DialogoArquivo.cpp" />
     <ClCompile Include="..\src\Imagem.cpp" />
     <ClCompile Include="..\src\Malha.cpp" />
-    <ClCompile Include="..\src\Matriz4.cpp" />
     <ClCompile Include="..\src\Menu.cpp" />
     <ClCompile Include="..\src\OrdenacaoProfundidade.cpp" />
     <ClCompile Include="..\src\Textura.cpp" />
-    <ClCompile Include="..\src\Transformacoes.cpp" />
     <ClCompile Include="..\src\Visualizacao.cpp" />
     <ClCompile Include="..\src\main.cpp" />
   </ItemGroup>
@@ -79,12 +77,10 @@
     <ClInclude Include="..\include\DialogoArquivo.h" />
     <ClInclude Include="..\include\Imagem.h" />
     <ClInclude Include="..\include\Malha.h" />
-    <ClInclude Include="..\include\Matriz4.h" />
     <ClInclude Include="..\include\Menu.h" />
     <ClInclude Include="..\include\OpenGL.h" />
     <ClInclude Include="..\include\OrdenacaoProfundidade.h" />
     <ClInclude Include="..\include\Textura.h" />
-    <ClInclude Include="..\include\Transformacoes.h" />
     <ClInclude Include="..\include\Vetor.h" />
     <ClInclude Include="..\include\Visualizacao.h" />
   </ItemGroup>

@@ -73,10 +73,10 @@ void Visualizacao::definirMalha(const Malha& malha)
     }
 
     // Centraliza na origem e escala para o objeto caber numa esfera de raio 1.
-    const Vetor3 c = malha.centro();
+    centroModelo = malha.centro();
     const float r = std::max(malha.raio(), 1e-6f);
-    normalizacao = Matriz4::escala(1.0 / r, 1.0 / r, 1.0 / r) * Matriz4::translacao(-c.x, -c.y, -c.z);
-    pisoY = (malha.minimo.y - c.y) / r - 0.002f;
+    escalaModelo = 1.0f / r;
+    pisoY = (malha.minimo.y - centroModelo.y) * escalaModelo - 0.002f;
 
     definirGeradorUV(malha, geradorAtual);
 }
@@ -206,25 +206,9 @@ void Visualizacao::desenharMarcadoresLuz(const Configuracao& config)
     glEnable(GL_LIGHTING);
 }
 
-void Visualizacao::desenharContornoOriginal()
-{
-    glDisable(GL_LIGHTING);
-    glColor4f(0.75f, 0.78f, 0.85f, 1.0f);
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glVertexPointer(3, GL_FLOAT, 0, posicoes.data());
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(posicoes.size() / 3));
-    glDisableClientState(GL_VERTEX_ARRAY);
-
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    glEnable(GL_LIGHTING);
-}
-
 void Visualizacao::desenharObjeto(const Configuracao& config,
                                   const Textura& texturaObjeto,
-                                  const Textura& mapaAmbiente,
-                                  bool orientacaoInvertida)
+                                  const Textura& mapaAmbiente)
 {
     const float alfa = std::clamp(config.opacidade, 0.0f, 1.0f);
 
@@ -239,8 +223,7 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
     definirMaterial(difusa, config.intensidadeEspecular, config.brilho);
     ultimoQuadro.brilho = config.brilho;
 
-    // Reflexoes (determinante negativo) invertem a ordem dos cantos na tela.
-    glFrontFace(orientacaoInvertida ? GL_CW : GL_CCW);
+    glFrontFace(GL_CCW);
 
     // Sombreamento: flat usa a normal da face; smooth usa normais medias por
     // vertice interpoladas (Gouraud).
@@ -318,7 +301,6 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
 
 void Visualizacao::desenhar(const Configuracao& config,
                             const Camera& camera,
-                            const Matriz4& transformacao,
                             const Textura& texturaObjeto,
                             const Textura& mapaAmbiente)
 {
@@ -353,20 +335,10 @@ void Visualizacao::desenhar(const Configuracao& config,
         return;
     }
 
-    glPushMatrix();
-
-    if (config.mostrarOriginal) {
-        glPushMatrix();
-        glMultMatrixd(normalizacao.m);
-        desenharContornoOriginal();
-        glPopMatrix();
-    }
-
     // 2) Objeto (por ultimo, pois pode ser translucido).
-    // Matriz do objeto = transformacoes do usuario * normalizacao.
-    glMultMatrixd(transformacao.m);
-    glMultMatrixd(normalizacao.m);
-    desenharObjeto(config, texturaObjeto, mapaAmbiente, transformacao.determinante3x3() < 0.0);
-
+    glPushMatrix();
+    glScalef(escalaModelo, escalaModelo, escalaModelo);
+    glTranslatef(-centroModelo.x, -centroModelo.y, -centroModelo.z);
+    desenharObjeto(config, texturaObjeto, mapaAmbiente);
     glPopMatrix();
 }

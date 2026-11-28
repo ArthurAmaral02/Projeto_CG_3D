@@ -6,9 +6,7 @@
 #include "CoordenadasTextura.h"
 #include "Imagem.h"
 #include "Malha.h"
-#include "Matriz4.h"
 #include "OrdenacaoProfundidade.h"
-#include "Transformacoes.h"
 
 #include <cmath>
 #include <cstdio>
@@ -64,44 +62,6 @@ const char* CUBO_OBJ =
     "f 1/1 5/2 8/3 4/4\n"           // -X
     "f 8//1 7//1 3//1 4//1\n"       // +Y (formato v//vn)
     "f -8/-4 -7/-3 -3/-2 -4/-1\n";  // -Y (indices negativos: 1 2 6 5)
-
-void testeMatrizes()
-{
-    const Vetor3 x(1, 0, 0);
-    checar(perto(Matriz4::rotacao(2, 90).transformarPonto(x), Vetor3(0, 1, 0)), "rotacao Z 90: X -> Y");
-    checar(perto(Matriz4::rotacao(1, 90).transformarPonto(x), Vetor3(0, 0, -1)), "rotacao Y 90: X -> -Z");
-    checar(perto(Matriz4::rotacao(0, 90).transformarPonto(Vetor3(0, 1, 0)), Vetor3(0, 0, 1)), "rotacao X 90: Y -> Z");
-    checar(perto(Matriz4::translacao(1, 2, 3).transformarPonto(Vetor3()), Vetor3(1, 2, 3)), "translacao");
-    checar(perto(Matriz4::translacao(1, 2, 3).transformarDirecao(x), x), "direcao ignora translacao");
-    checar(perto(Matriz4::reflexao(0).determinante3x3(), -1.0), "reflexao tem determinante -1");
-    checar(perto(Matriz4::cisalhamento(0, 1, 0.5).transformarPonto(Vetor3(0, 2, 0)), Vetor3(1, 2, 0)),
-           "cisalhamento X += 0.5*Y");
-
-    // Normal de um plano inclinado apos escala nao uniforme continua perpendicular.
-    const Matriz4 e = Matriz4::escala(2, 1, 1);
-    const Vetor3 tangente = e.transformarDirecao(Vetor3(1, -1, 0));
-    const Vetor3 normal = e.inversaTranspostaNormal().transformarDirecao(Vetor3(1, 1, 0));
-    checar(perto(produtoEscalar(tangente, normal), 0.0), "inversa-transposta preserva perpendicularidade");
-}
-
-void testeTransformacoesAcumuladas()
-{
-    PilhaTransformacoes pilha;
-    checar(pilha.vazia() && perto(pilha.matrizAcumulada().determinante3x3(), 1.0), "pilha comeca na identidade");
-
-    // Gira 90 graus em Z e depois translada (1, 0, 0) no mundo.
-    pilha.rotacionar(2, 90);
-    pilha.transladar(1, 0, 0);
-    checar(perto(pilha.matrizAcumulada().transformarPonto(Vetor3(1, 0, 0)), Vetor3(1, 1, 0)),
-           "ordem: rotacao seguida de translacao no espaco do mundo");
-
-    pilha.escalar(2, 2, 2);
-    checar(perto(pilha.matrizAcumulada().transformarPonto(Vetor3(1, 0, 0)), Vetor3(2, 2, 0)), "escala aplicada por ultimo");
-    checar(pilha.quantidade() == 3 && pilha.itens()[0].descricao().find("Rotacao") == 0, "descricao das transformacoes");
-
-    pilha.limpar();
-    checar(pilha.vazia() && perto(pilha.matrizAcumulada().transformarPonto(Vetor3(3, 4, 5)), Vetor3(3, 4, 5)), "limpar");
-}
 
 void testeLeituraOBJ()
 {
@@ -255,28 +215,6 @@ void testeImagens()
            "filtro de extensao de imagens");
 }
 
-void testeSalvarOBJ()
-{
-    Malha m, relida;
-    std::string msg;
-    carregarObj(arquivoTemporario("teste_cubo2.obj", CUBO_OBJ), m, msg);
-
-    // Reflexao + translacao: a ordem dos cantos e invertida para manter as normais para fora.
-    const Matriz4 t = Matriz4::translacao(10, 0, 0) * Matriz4::reflexao(0);
-    const std::string saida = juntarCaminho(caminhoDoProjeto("build"), "teste_salvo.obj");
-    checar(salvarObj(saida, m, t, msg), "salva OBJ: " + msg);
-    checar(carregarObj(saida, relida, msg) && relida.triangulos.size() == m.triangulos.size(), "OBJ salvo e relido");
-    checar(perto(relida.centro(), Vetor3(10, 0, 0)), "vertices transformados");
-
-    bool paraFora = true;
-    for (std::size_t f = 0; f < relida.triangulos.size(); ++f) {
-        const Triangulo& tr = relida.triangulos[f];
-        const Vetor3 c = (relida.vertices[tr.v[0]] + relida.vertices[tr.v[1]] + relida.vertices[tr.v[2]]) * (1.0f / 3);
-        paraFora = paraFora && produtoEscalar(relida.normaisFace[f], c - relida.centro()) > 0.0f;
-    }
-    checar(paraFora, "normais continuam para fora apos reflexao");
-}
-
 }
 
 int main(int, char** argv)
@@ -286,15 +224,12 @@ int main(int, char** argv)
     std::filesystem::create_directories(std::filesystem::path(caminhoDoProjeto("build")), ec);
 
     const std::vector<std::pair<const char*, std::function<void()>>> testes = {
-        {"Matriz4", testeMatrizes},
-        {"Transformacoes acumuladas", testeTransformacoesAcumuladas},
         {"Leitura de OBJ e normais", testeLeituraOBJ},
         {"Normais em costuras de UV", testeCosturaUV},
         {"Coordenadas de textura", testeCoordenadasTextura},
         {"Modelos do projeto", testeModelos},
         {"Ordenacao por profundidade", testeOrdenacao},
         {"Imagens e filtros", testeImagens},
-        {"Salvar OBJ", testeSalvarOBJ},
     };
 
     for (const auto& [nome, funcao] : testes) {

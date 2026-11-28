@@ -116,7 +116,6 @@ void configuracaoPadrao()
     app.config.geradorUV = static_cast<int>(app.malha.possuiCoordTextura() ? GeradorUV::ArquivoOBJ
                                                                            : GeradorUV::Esferica);
     app.camera.resetar();
-    app.transformacoes.limpar();
     app.aplicarGeradorUV();
     GLUI_Master.sync_live_all();
 }
@@ -318,24 +317,6 @@ void definirEtapas()
         glutReshapeWindow(800, 700);
     });
     etapas.push_back([] {});
-
-    // --- Transformacoes 3D (funcionalidade do projeto original) -------------
-    etapas.push_back([] {
-        configuracaoPadrao();
-        app.config.mostrarOriginal = 1;
-        app.transformacoes.rotacionar(1, 40.0);
-        app.transformacoes.escalar(1.0, 1.4, 1.0);
-        app.transformacoes.transladar(0.4, 0.0, 0.0);
-        app.transformacoes.refletir(0);
-        const Imagem img = capturar("20_transformacoes");
-        verificar(app.transformacoes.quantidade() == 4 &&
-                      app.transformacoes.matrizAcumulada().determinante3x3() < 0.0 &&
-                      diferenca(img, base) > 1.0,
-                  "Transformacoes 3D acumuladas (rotacao, escala, translacao, reflexao)");
-
-        const std::string saida = juntarCaminho(pasta, "bule_transformado.obj");
-        verificar(app.salvarModelo(saida) && arquivoExiste(saida), "Salvar OBJ transformado");
-    });
 
     // --- Cena final de demonstracao ----------------------------------------
     etapas.push_back([] {

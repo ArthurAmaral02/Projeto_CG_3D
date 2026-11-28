@@ -22,18 +22,11 @@ enum IdControle {
     ID_REDESENHAR = 1,
     ID_ABRIR_OBJ,
     ID_ABRIR_OBJ_WINDOWS,
-    ID_SALVAR_OBJ,
     ID_ESCOLHER_TEXTURA,
     ID_ESCOLHER_TEXTURA_WINDOWS,
     ID_ESCOLHER_AMBIENTE,
     ID_AMBIENTE_PADRAO,
     ID_GERADOR_UV,
-    ID_ROTACIONAR,
-    ID_TRANSLADAR,
-    ID_ESCALAR,
-    ID_REFLETIR,
-    ID_CISALHAR,
-    ID_RESETAR_TRANSFORMACOES,
     ID_RESETAR_CAMERA,
     ID_SAIR
 };
@@ -51,29 +44,11 @@ enum OpcaoMenu {
     MENU_SAIR
 };
 
-// Pares (eixo alvo, eixo referencia) da lista de cisalhamentos.
-const int CISALHAMENTOS[6][2] = {{0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1}};
-
-// Valores digitados nos campos de transformacao (live variables da GLUI).
-struct EntradasTransformacao {
-    int eixoRotacao = 1;
-    float angulo = 45.0f;
-    float translacao[3] = {0.5f, 0.0f, 0.0f};
-    float escala[3] = {1.0f, 1.5f, 1.0f};
-    int planoReflexao = 0;
-    int tipoCisalhamento = 0;
-    float fatorCisalhamento = 0.5f;
-};
-
-EntradasTransformacao entradas;
-std::string caminhoSalvar = "modelos/salvo.obj";
-
 GLUI* painel = nullptr;
 GLUI_StaticText* rotuloModelo = nullptr;
 GLUI_StaticText* rotuloMalha = nullptr;
 GLUI_StaticText* rotuloTextura = nullptr;
 GLUI_StaticText* rotuloAmbiente = nullptr;
-GLUI_StaticText* rotuloTransformacoes = nullptr;
 GLUI_StaticText* rotuloStatus = nullptr;
 
 // Sliders: o rotulo mostra o valor atual (a GLUI_Scrollbar nao exibe numeros).
@@ -137,7 +112,6 @@ void aoEscolherAmbiente(const std::string& caminho)
 void aoMudarControle(int id)
 {
     Aplicacao& app = aplicacao();
-    PilhaTransformacoes& pilha = app.transformacoes;
     std::string caminho;
 
     switch (id) {
@@ -149,10 +123,6 @@ void aoMudarControle(int id)
             if (abrirDialogoNativo(TipoArquivo::ModeloOBJ, caminho)) {
                 aoEscolherModelo(caminho);
             }
-            break;
-
-        case ID_SALVAR_OBJ:
-            app.salvarModelo(caminhoDoProjeto(caminhoSalvar));
             break;
 
         case ID_ESCOLHER_TEXTURA:
@@ -177,37 +147,6 @@ void aoMudarControle(int id)
         case ID_GERADOR_UV:
             app.aplicarGeradorUV();
             sincronizarControles();
-            break;
-
-        case ID_ROTACIONAR:
-            pilha.rotacionar(entradas.eixoRotacao, entradas.angulo);
-            app.informar("Adicionada: " + pilha.itens().back().descricao());
-            break;
-
-        case ID_TRANSLADAR:
-            pilha.transladar(entradas.translacao[0], entradas.translacao[1], entradas.translacao[2]);
-            app.informar("Adicionada: " + pilha.itens().back().descricao());
-            break;
-
-        case ID_ESCALAR:
-            pilha.escalar(entradas.escala[0], entradas.escala[1], entradas.escala[2]);
-            app.informar("Adicionada: " + pilha.itens().back().descricao());
-            break;
-
-        case ID_REFLETIR:
-            pilha.refletir(entradas.planoReflexao);
-            app.informar("Adicionada: " + pilha.itens().back().descricao());
-            break;
-
-        case ID_CISALHAR: {
-            const int* par = CISALHAMENTOS[entradas.tipoCisalhamento];
-            pilha.cisalhar(par[0], par[1], entradas.fatorCisalhamento);
-            app.informar("Adicionada: " + pilha.itens().back().descricao());
-            break;
-        }
-
-        case ID_RESETAR_TRANSFORMACOES:
-            app.resetarTransformacoes();
             break;
 
         case ID_RESETAR_CAMERA:
@@ -255,10 +194,6 @@ void criarPainelArquivo(GLUI_Node* pai)
     if (dialogoNativoDisponivel()) {
         new GLUI_Button(p, "Abrir OBJ (Windows)...", ID_ABRIR_OBJ_WINDOWS, aoMudarControle);
     }
-    new GLUI_Separator(p);
-    GLUI_EditText* campo = new GLUI_EditText(p, "Salvar como:", caminhoSalvar);
-    campo->set_w(220);
-    new GLUI_Button(p, "Salvar OBJ", ID_SALVAR_OBJ, aoMudarControle);
 }
 
 void criarPainelIluminacao(GLUI_Node* pai)
@@ -332,54 +267,6 @@ void criarPainelSuperficie(GLUI_Node* pai)
     rotuloAmbiente = new GLUI_StaticText(p, "Ambiente: -");
     new GLUI_Button(p, "Escolher mapa de ambiente...", ID_ESCOLHER_AMBIENTE, aoMudarControle);
     new GLUI_Button(p, "Ambiente padrao", ID_AMBIENTE_PADRAO, aoMudarControle);
-}
-
-void criarPainelTransformacoes(GLUI_Node* pai)
-{
-    GLUI_Rollout* r = new GLUI_Rollout(pai, "Transformacoes 3D", false);
-
-    GLUI_Listbox* eixo = new GLUI_Listbox(r, "Eixo:", &entradas.eixoRotacao);
-    eixo->add_item(0, "X");
-    eixo->add_item(1, "Y");
-    eixo->add_item(2, "Z");
-    new GLUI_EditText(r, "Angulo:", &entradas.angulo);
-    new GLUI_Button(r, "Rotacionar", ID_ROTACIONAR, aoMudarControle);
-    new GLUI_Separator(r);
-
-    new GLUI_EditText(r, "Transl. X:", &entradas.translacao[0]);
-    new GLUI_EditText(r, "Transl. Y:", &entradas.translacao[1]);
-    new GLUI_EditText(r, "Transl. Z:", &entradas.translacao[2]);
-    new GLUI_Button(r, "Transladar", ID_TRANSLADAR, aoMudarControle);
-    new GLUI_Separator(r);
-
-    new GLUI_EditText(r, "Escala X:", &entradas.escala[0]);
-    new GLUI_EditText(r, "Escala Y:", &entradas.escala[1]);
-    new GLUI_EditText(r, "Escala Z:", &entradas.escala[2]);
-    new GLUI_Button(r, "Escalar", ID_ESCALAR, aoMudarControle);
-    new GLUI_Separator(r);
-
-    GLUI_Listbox* plano = new GLUI_Listbox(r, "Plano:", &entradas.planoReflexao);
-    plano->add_item(0, "YZ (inverte X)");
-    plano->add_item(1, "XZ (inverte Y)");
-    plano->add_item(2, "XY (inverte Z)");
-    new GLUI_Button(r, "Refletir", ID_REFLETIR, aoMudarControle);
-    new GLUI_Separator(r);
-
-    GLUI_Listbox* cis = new GLUI_Listbox(r, "Cisalhar:", &entradas.tipoCisalhamento);
-    cis->add_item(0, "X += k*Y");
-    cis->add_item(1, "X += k*Z");
-    cis->add_item(2, "Y += k*X");
-    cis->add_item(3, "Y += k*Z");
-    cis->add_item(4, "Z += k*X");
-    cis->add_item(5, "Z += k*Y");
-    new GLUI_EditText(r, "Fator k:", &entradas.fatorCisalhamento);
-    new GLUI_Button(r, "Cisalhar", ID_CISALHAR, aoMudarControle);
-    new GLUI_Separator(r);
-
-    rotuloTransformacoes = new GLUI_StaticText(r, "Transformacoes: 0");
-    new GLUI_Checkbox(r, "Mostrar original (aramado)", &aplicacao().config.mostrarOriginal,
-                      ID_REDESENHAR, aoMudarControle);
-    new GLUI_Button(r, "Resetar transformacoes", ID_RESETAR_TRANSFORMACOES, aoMudarControle);
 }
 
 void criarPainelVisualizacao(GLUI_Node* pai)
@@ -557,7 +444,6 @@ void criarInterface()
 
     new GLUI_Column(painel, true);
 
-    criarPainelTransformacoes(painel);
     criarPainelVisualizacao(painel);
 
     rotuloStatus = new GLUI_StaticText(painel, "");
@@ -586,7 +472,6 @@ void atualizarInterface()
     rotuloAmbiente->set_text(("Ambiente: " + encurtar(app.mapaAmbiente.valida()
                                                           ? app.mapaAmbiente.descricao()
                                                           : std::string("estudio (padrao)"), 26)).c_str());
-    rotuloTransformacoes->set_text(("Transformacoes: " + std::to_string(app.transformacoes.quantidade())).c_str());
     rotuloStatus->set_text(encurtar(app.mensagem(), 44).c_str());
 
     for (const RotuloSlider& r : rotulosSliders) {

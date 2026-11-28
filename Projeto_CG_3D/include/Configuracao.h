@@ -41,7 +41,6 @@ struct Configuracao {
     int mostrarPiso = 1;
     int mostrarEixos = 0;
     int mostrarLuzes = 1;
-    int mostrarOriginal = 0;  // contorno (aramado) do objeto sem transformacoes
 };
 
 #endif
