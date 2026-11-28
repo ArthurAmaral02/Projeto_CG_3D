@@ -138,7 +138,7 @@ implementado ou não validado. "Autoteste" = verificação de `src/AutoTeste.cpp
   do botão direito e pelos diálogos de arquivo. O programa abre sem argumentos e
   já carrega o modelo principal. A única opção de linha de comando
   (`--autoteste`) é para testes automatizados. (`src/Menu.cpp`, `src/DialogoArquivo.cpp`)
-  — Manual: abrir modelo, trocar textura, sombreamento, luzes e transformações
+  — Manual: abrir modelo, trocar textura, sombreamento e luzes
   só com o mouse, no Windows e no Linux.
 
 ### 2. Visualização e interface gráfica
@@ -151,7 +151,7 @@ implementado ou não validado. "Autoteste" = verificação de `src/AutoTeste.cpp
   GLUI tem um defeito no Linux (pastas terminam em `/` e são entregues como
   arquivo), que foi tratado em `aoEscolherItem`. (`src/DialogoArquivo.cpp`)
   — Manual: Windows (abrir `spot.obj`) e Linux/Xvfb (navegar
-  `modelos → .. → desenhos` e abrir `rosa.obj`); diálogo nativo testado no Windows.
+  `modelos → .. → texturas` e voltar a `modelos`); diálogo nativo testado no Windows.
 - [x] **2b. Projeção perspectiva.** `gluPerspective` em `Camera::aplicarProjecao`.
   (`src/Camera.cpp`) — Autoteste: matriz de projeção com `P[11] = -1` e `P[15] = 0`.
 - [x] **2b. Janela inicial com no mínimo 600×600 pixels.** Área de desenho de
@@ -305,8 +305,9 @@ Projeto_CG_3D/
 ```
 
 Origem dos recursos: Utah Teapot (Martin Newell, 1975) e Spot (Keenan Crane,
-CC0), obtidos do repositório *common-3d-test-models* (alecjacobson); as
-texturas foram geradas por `scripts/gerar_texturas.py`. Licenças das
+CC0), obtidos do repositório *common-3d-test-models* (alecjacobson); a
+textura UV do Spot (`spot.png`) é a original do autor, obtida do repositório
+*nvdiffrec* (NVlabs); as demais texturas foram geradas por `scripts/gerar_texturas.py`. Licenças das
 bibliotecas: FreeGLUT (X-Consortium/MIT, `third_party/freeglut/COPYING`), GLUI
 (zlib, `third_party/glui/LICENSE.md`), stb (domínio público/MIT, no cabeçalho).
 
@@ -385,7 +386,7 @@ Há três níveis de teste:
 
 | Nível | O que cobre | Como roda |
 |---|---|---|
-| **Testes unitários** (`tests/testes.cpp`) | Leitor de OBJ, normais, UV, ordenação, imagens (35 verificações) | Executável `testes`, sem janela |
+| **Testes unitários** (`tests/testes.cpp`) | Leitor de OBJ, normais, UV, ordenação, imagens (36 verificações) | Executável `testes`, sem janela |
 | **Autoteste visual** (`src/AutoTeste.cpp`) | Roda o visualizador real, aplica cada requisito, salva capturas PNG e confere o estado do OpenGL e os pixels (25 verificações) | `visualizador3d --autoteste <pasta>`; no Linux sem monitor, via `xvfb-run` |
 | **Testes manuais** | Interação com mouse, diálogos e painel | Roteiro do passo 5 |
 
@@ -447,7 +448,7 @@ docker compose run --rm app make autoteste
 
 Saídas esperadas:
 
-- Testes unitários: `35 verificacoes, 0 falha(s)` (código de saída 0).
+- Testes unitários: `36 verificacoes, 0 falha(s)` (código de saída 0).
 - Autoteste: `Autoteste concluido: 25 verificacoes, 0 falha(s)` (código de saída 0).
   O autoteste abre a janela por cerca de 10 s; não mexa nela enquanto roda.
 - Relatório em `build/autoteste/relatorio.txt` e capturas
@@ -524,7 +525,7 @@ O projeto é considerado aprovado quando:
 
 1. A solução compila em Release x64 no Visual Studio 2026 (IDE ou
    `scripts\windows.ps1 -Acao compilar`) sem erros.
-2. Os testes unitários terminam com `0 falha(s)` (35 verificações).
+2. Os testes unitários terminam com `0 falha(s)` (36 verificações).
 3. O autoteste termina com `0 falha(s)` (25 verificações).
 4. O roteiro manual do passo 5 é concluído sem travamentos, sem uso de linha de
    comando e com o comportamento descrito em cada item.
@@ -541,8 +542,7 @@ O projeto é considerado aprovado quando:
   ambiente fixo (estúdio ou imagem escolhida), não a própria cena.
 - A transparência ordena por triângulo (algoritmo do pintor): triângulos que se
   cruzam podem gerar pequenos artefatos; malhas comuns não têm esse caso.
-- O alfa das imagens de textura é ignorado: a opacidade vem só do slider (o
-  `spot.png`, por exemplo, tem alfa sem significado de transparência).
+- O alfa das imagens de textura é ignorado: a opacidade vem só do slider.
 - Não há sombras projetadas (não fazem parte dos requisitos).
 - O executável no Windows usa subsistema `Console` apenas para exibir logs de
   diagnóstico e a saída do `--autoteste`; toda a operação do visualizador é

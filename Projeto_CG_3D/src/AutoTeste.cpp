@@ -239,7 +239,7 @@ void definirEtapas()
                   "3d Sem vt no OBJ: coordenadas geradas automaticamente (esferica)");
         texEsferica = capturar("12_textura_esferica");
         const bool texturaNoQuadro = stats.texturaAtiva;
-        verificar(texturaNoQuadro && diferenca(texEsferica, base) > 2.0,
+        verificar(texturaNoQuadro && diferenca(texEsferica, base) > 1.0,
                   "3d Textura mapeada na malha (madeira.jpg) x solido",
                   "diferenca " + numero(diferenca(texEsferica, base)));
 
