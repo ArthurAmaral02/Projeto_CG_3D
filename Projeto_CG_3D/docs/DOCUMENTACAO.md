@@ -244,7 +244,7 @@ implementado ou não validado. "Autoteste" = verificação de `src/AutoTeste.cpp
 - [x] **Cena semelhante à figura 1 (ilustrativa).** O objeto fica apoiado
   sobre uma mesa de madeira iluminada, sobre fundo escuro, e pode ficar
   translúcido ou espelhado como os objetos da figura. Ver captura
-  `build/autoteste/22_demo_reflexo_translucido.png` gerada pelo autoteste.
+  `build/autoteste/20_demo_reflexo_translucido.png` gerada pelo autoteste.
 
 ### 5. Critérios de entrega
 
@@ -386,7 +386,7 @@ Há três níveis de teste:
 | Nível | O que cobre | Como roda |
 |---|---|---|
 | **Testes unitários** (`tests/testes.cpp`) | Leitor de OBJ, normais, UV, ordenação, imagens (35 verificações) | Executável `testes`, sem janela |
-| **Autoteste visual** (`src/AutoTeste.cpp`) | Roda o visualizador real, aplica cada requisito, salva capturas PNG e confere o estado do OpenGL e os pixels (26 verificações) | `visualizador3d --autoteste <pasta>`; no Linux sem monitor, via `xvfb-run` |
+| **Autoteste visual** (`src/AutoTeste.cpp`) | Roda o visualizador real, aplica cada requisito, salva capturas PNG e confere o estado do OpenGL e os pixels (25 verificações) | `visualizador3d --autoteste <pasta>`; no Linux sem monitor, via `xvfb-run` |
 | **Testes manuais** | Interação com mouse, diálogos e painel | Roteiro do passo 5 |
 
 ### Passo 1 — Preparação do ambiente
@@ -448,10 +448,10 @@ docker compose run --rm app make autoteste
 Saídas esperadas:
 
 - Testes unitários: `35 verificacoes, 0 falha(s)` (código de saída 0).
-- Autoteste: `Autoteste concluido: 26 verificacoes, 0 falha(s)` (código de saída 0).
+- Autoteste: `Autoteste concluido: 25 verificacoes, 0 falha(s)` (código de saída 0).
   O autoteste abre a janela por cerca de 10 s; não mexa nela enquanto roda.
 - Relatório em `build/autoteste/relatorio.txt` e capturas
-  `build/autoteste/01_...png` a `22_...png`.
+  `build/autoteste/01_...png` a `20_...png`.
 
 ### Passo 5 — Testes manuais das mecânicas e interações
 
@@ -503,7 +503,7 @@ As capturas do autoteste servem como evidência visual: `01` (smooth), `02`
 (flat), `03` (luzes desligadas), `04` (luz movida), `05` (duas luzes),
 `06`/`07` (shininess), `08`–`10` (transparência), `11` (reflexão), `12`–`16`
 (texturas e projeções), `17` (spot com `vt`), `18`/`19` (redimensionamento),
-`22` (cena de demonstração).
+`20` (cena de demonstração).
 
 ### Passo 7 — Verificação de erros e possíveis problemas
 
@@ -525,7 +525,7 @@ O projeto é considerado aprovado quando:
 1. A solução compila em Release x64 no Visual Studio 2026 (IDE ou
    `scripts\windows.ps1 -Acao compilar`) sem erros.
 2. Os testes unitários terminam com `0 falha(s)` (35 verificações).
-3. O autoteste termina com `0 falha(s)` (26 verificações).
+3. O autoteste termina com `0 falha(s)` (25 verificações).
 4. O roteiro manual do passo 5 é concluído sem travamentos, sem uso de linha de
    comando e com o comportamento descrito em cada item.
 5. Todos os itens da seção 3 estão marcados, exceto o envio no Teams, que é

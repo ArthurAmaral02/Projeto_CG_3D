@@ -317,7 +317,7 @@ void definirEtapas()
         app.config.modoSuperficie = SUPERFICIE_REFLEXAO;
         app.config.opacidade = 0.55f;
         app.config.luzes[1].ligada = 1;
-        capturar("22_demo_reflexo_translucido");
+        capturar("20_demo_reflexo_translucido");
     });
 }
 
