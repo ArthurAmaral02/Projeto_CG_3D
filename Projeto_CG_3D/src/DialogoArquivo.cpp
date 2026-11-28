@@ -5,8 +5,9 @@
 
 #include <GL/glui.h>
 
-#include <system_error>
+#include <algorithm>
 #include <filesystem>
+#include <system_error>
 
 #ifdef _WIN32
 #include <commdlg.h>
@@ -124,7 +125,9 @@ void aoFecharDialogo()
 
 void criarJanela()
 {
-    janela = GLUI_Master.create_glui("Abrir arquivo", 0, 940, 120);
+    const int larguraTela = glutGet(GLUT_SCREEN_WIDTH);
+    const int dialogX = (larguraTela > 0) ? std::max(40, std::min(940, larguraTela - 380)) : 940;
+    janela = GLUI_Master.create_glui("Abrir arquivo", 0, dialogX, 120);
     glutSetWindow(janela->get_glut_window_id());
     glutCloseFunc(aoFecharDialogo);
 

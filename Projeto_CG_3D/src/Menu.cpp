@@ -8,6 +8,7 @@
 
 #include <GL/glui.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -402,8 +403,17 @@ void registrarCallbacksJanela()
 
 void criarInterface()
 {
-    // Janela de controles ao lado da janela 3D.
-    painel = GLUI_Master.create_glui("Controles - Visualizador 3D", 0, 860, 20);
+    // Janela de controles ao lado da janela 3D, ajustada para caber na tela.
+    glutSetWindow(aplicacao().janela);
+    const int posXJanela = glutGet(GLUT_WINDOW_X);
+    const int largJanela = glutGet(GLUT_WINDOW_WIDTH);
+    const int larguraTela = glutGet(GLUT_SCREEN_WIDTH);
+    int painelX = (posXJanela >= 0 && largJanela > 0) ? (posXJanela + largJanela + 20) : 860;
+    if (larguraTela > 0) {
+        painelX = std::clamp(painelX, 20, std::max(20, larguraTela - 560));
+    }
+
+    painel = GLUI_Master.create_glui("Controles - Visualizador 3D", 0, painelX, 20);
 
     criarPainelArquivo(painel);
     criarPainelIluminacao(painel);
