@@ -1,15 +1,10 @@
-# Projeto_CG_3D
-Projeto de CG em 3D
+# Visualizador de Objetos 3D (Projeto_CG_3D)
 
-Opa guys, esse é o repositório novo do novo projeto que legal né, sejam bem vindos
-obrigada arthur
-
-dale
-
-**Visualizador de Objetos 3D com interface gráfica** (OpenGL + GLUT + GLUI), feito
-a partir do visualizador 2D de curvas de Bézier. Carrega arquivos `.obj` pela
-interface e tem perspectiva, iluminação, sombreamento flat/smooth, transparência,
-reflexo especular, reflexão do ambiente e texturas.
+**Visualizador de Objetos 3D com interface gráfica** (OpenGL + GLUT + GLUI),
+desenvolvido para o Trabalho 2 de Computação Gráfica (UNICAP). Carrega arquivos
+`.obj` pela interface e implementa projeção perspectiva, iluminação,
+sombreamento flat/smooth, transparência, reflexo especular, reflexão do ambiente
+e mapeamento de textura.
 
 A documentação completa (requisitos do PDF, arquitetura e pipeline de testes)
 está em [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).

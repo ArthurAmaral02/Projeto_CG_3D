@@ -20,7 +20,7 @@ services:
     environment:
       DISPLAY: ${DISPLAY:-:0}
       # 1 = renderização por software (llvmpipe), funciona sem GPU.
-      # Use 0 ao habilitar o passthrough de /dev/dri (ver docs/dependencias-3d.md).
+      # Use 0 ao habilitar o passthrough de /dev/dri.
       LIBGL_ALWAYS_SOFTWARE: ${LIBGL_ALWAYS_SOFTWARE:-1}
 
     volumes:
@@ -30,8 +30,7 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       # Descomente se o seu servidor X usar ~/.Xauthority (Xorg clássico):
       # - ${XAUTHORITY:-$HOME/.Xauthority}:/home/dev/.Xauthority:ro
-      # GPU: descomente junto com group_add e LIBGL_ALWAYS_SOFTWARE=0
-      # (detalhes e requisitos em docs/dependencias-3d.md).
+      # GPU: descomente junto com group_add e LIBGL_ALWAYS_SOFTWARE=0:
       # - /dev/dri:/dev/dri
 
     # Necessário junto com o mapeamento de /dev/dri para acessar a GPU.

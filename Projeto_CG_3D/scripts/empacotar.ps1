@@ -16,8 +16,8 @@ $Nome = Split-Path -Leaf $Raiz
 $Destino = Join-Path $Raiz "build\entrega\$Nome.zip"
 $Temporario = Join-Path $env:TEMP "empacotar_$Nome"
 
-# Pastas locais e executaveis Linux gerados pelo make (curvas = executavel do projeto 2D antigo).
-$excluir = @('build', '.git', '.vs', 'visualizador3d', 'curvas')
+# Pastas locais e executavel Linux gerado pelo make.
+$excluir = @('build', '.git', '.vs', 'visualizador3d')
 
 if (Test-Path $Temporario) { Remove-Item -Recurse -Force $Temporario }
 New-Item -ItemType Directory -Force (Join-Path $Temporario $Nome) | Out-Null
