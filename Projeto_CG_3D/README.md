@@ -20,6 +20,7 @@ Pelo terminal:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 -Acao executar   # compila e abre
 powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 -Acao tudo       # compila + todos os testes
+powershell -ExecutionPolicy Bypass -File scripts\empacotar.ps1                # gera build\entrega\Projeto_CG_3D.zip sem pasta duplicada nem .git
 ```
 
 ## Linux / Docker

@@ -16,6 +16,10 @@ $Nome = Split-Path -Leaf $Raiz
 $Destino = Join-Path $Raiz "build\entrega\$Nome.zip"
 $Temporario = Join-Path $env:TEMP "empacotar_$Nome"
 
+if (-not (Test-Path (Join-Path $Raiz 'Projeto_CG_3D.sln'))) {
+    throw "Projeto_CG_3D.sln nao encontrado em $Raiz. Execute a partir da pasta interna do projeto."
+}
+
 # Pastas locais e executavel Linux gerado pelo make.
 $excluir = @('build', '.git', '.vs', 'visualizador3d')
 
