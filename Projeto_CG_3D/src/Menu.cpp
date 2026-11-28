@@ -198,7 +198,7 @@ void criarPainelIluminacao(GLUI_Node* pai)
         criarSpinner(luz, "Posicao Z:", &c.luzes[i].posicao[2], -8.0f, 8.0f);
     }
 
-    new GLUI_Checkbox(p, "Mostrar fontes de luz", &c.mostrarLuzes, ID_REDESENHAR, aoMudarControle);
+    new GLUI_Checkbox(p, "Mostrar marcadores das luzes", &c.mostrarLuzes, ID_REDESENHAR, aoMudarControle);
 }
 
 void criarPainelSombreamento(GLUI_Node* pai)
@@ -281,6 +281,7 @@ void menuCallback(int opcao)
     }
 
     sincronizarControles();
+    atualizarInterface();
 }
 
 void aoFecharPrincipal()
