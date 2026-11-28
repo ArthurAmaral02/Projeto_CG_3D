@@ -95,21 +95,6 @@ bool Aplicacao::carregarTextura(const std::string& caminho)
     return true;
 }
 
-bool Aplicacao::carregarMapaAmbiente(const std::string& caminho)
-{
-    std::string msg;
-    glutSetWindow(janela);
-
-    if (!mapaAmbiente.carregarArquivo(caminho, msg)) {
-        informar("Erro: " + msg);
-        return false;
-    }
-
-    informar("Mapa de ambiente: " + msg);
-    solicitarRedesenho();
-    return true;
-}
-
 void Aplicacao::aplicarGeradorUV()
 {
     visualizacao.definirGeradorUV(malha, static_cast<GeradorUV>(config.geradorUV));
@@ -125,9 +110,7 @@ void Aplicacao::aplicarGeradorUV()
 
 void Aplicacao::desenhar()
 {
-    const Textura& ambiente = mapaAmbiente.valida() ? mapaAmbiente : visualizacao.mapaAmbientePadrao();
-
-    visualizacao.desenhar(config, camera, texturaObjeto, ambiente);
+    visualizacao.desenhar(config, camera, texturaObjeto, visualizacao.mapaAmbientePadrao());
 }
 
 void Aplicacao::redimensionar(int largura, int altura)

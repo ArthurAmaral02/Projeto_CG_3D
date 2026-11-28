@@ -56,7 +56,6 @@ public:
 private:
     void configurarLuzes(const Configuracao& config);
     void desenharPiso();
-    void desenharEixos();
     void desenharMarcadoresLuz(const Configuracao& config);
     void desenharObjeto(const Configuracao& config,
                         const Textura& texturaObjeto,

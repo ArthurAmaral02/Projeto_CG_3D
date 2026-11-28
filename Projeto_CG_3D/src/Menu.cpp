@@ -24,8 +24,6 @@ enum IdControle {
     ID_ABRIR_OBJ_WINDOWS,
     ID_ESCOLHER_TEXTURA,
     ID_ESCOLHER_TEXTURA_WINDOWS,
-    ID_ESCOLHER_AMBIENTE,
-    ID_AMBIENTE_PADRAO,
     ID_GERADOR_UV,
     ID_RESETAR_CAMERA,
     ID_SAIR
@@ -48,7 +46,6 @@ GLUI* painel = nullptr;
 GLUI_StaticText* rotuloModelo = nullptr;
 GLUI_StaticText* rotuloMalha = nullptr;
 GLUI_StaticText* rotuloTextura = nullptr;
-GLUI_StaticText* rotuloAmbiente = nullptr;
 GLUI_StaticText* rotuloStatus = nullptr;
 
 // Sliders: o rotulo mostra o valor atual (a GLUI_Scrollbar nao exibe numeros).
@@ -98,14 +95,6 @@ void aoEscolherTextura(const std::string& caminho)
     }
 }
 
-void aoEscolherAmbiente(const std::string& caminho)
-{
-    if (aplicacao().carregarMapaAmbiente(caminho)) {
-        aplicacao().config.modoSuperficie = SUPERFICIE_REFLEXAO;
-        sincronizarControles();
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Callback unico dos controles GLUI
 // ---------------------------------------------------------------------------
@@ -133,15 +122,6 @@ void aoMudarControle(int id)
             if (abrirDialogoNativo(TipoArquivo::Imagem, caminho)) {
                 aoEscolherTextura(caminho);
             }
-            break;
-
-        case ID_ESCOLHER_AMBIENTE:
-            abrirNavegadorGLUI(TipoArquivo::Imagem, aoEscolherAmbiente);
-            break;
-
-        case ID_AMBIENTE_PADRAO:
-            app.mapaAmbiente.liberar();
-            app.informar("Mapa de ambiente padrao (estudio).");
             break;
 
         case ID_GERADOR_UV:
@@ -231,12 +211,6 @@ void criarPainelMaterial(GLUI_Node* pai)
 
     criarSlider(p, "Opacidade (0 = transparente):", &c.opacidade, 0.0f, 1.0f);
     criarSlider(p, "Brilho especular (shininess):", &c.brilho, 1.0f, 128.0f, "%.0f");
-    criarSlider(p, "Intensidade especular:", &c.intensidadeEspecular, 0.0f, 1.0f);
-
-    new GLUI_StaticText(p, "Cor do objeto solido:");
-    criarSpinner(p, "R:", &c.corObjeto[0], 0.0f, 1.0f);
-    criarSpinner(p, "G:", &c.corObjeto[1], 0.0f, 1.0f);
-    criarSpinner(p, "B:", &c.corObjeto[2], 0.0f, 1.0f);
 }
 
 void criarPainelSuperficie(GLUI_Node* pai)
@@ -262,20 +236,12 @@ void criarPainelSuperficie(GLUI_Node* pai)
     new GLUI_RadioButton(uv, "Automatica esferica");
     new GLUI_RadioButton(uv, "Automatica cilindrica");
     new GLUI_RadioButton(uv, "Automatica planar");
-
-    new GLUI_Separator(p);
-    rotuloAmbiente = new GLUI_StaticText(p, "Ambiente: -");
-    new GLUI_Button(p, "Escolher mapa de ambiente...", ID_ESCOLHER_AMBIENTE, aoMudarControle);
-    new GLUI_Button(p, "Ambiente padrao", ID_AMBIENTE_PADRAO, aoMudarControle);
 }
 
 void criarPainelVisualizacao(GLUI_Node* pai)
 {
-    Configuracao& c = aplicacao().config;
     GLUI_Panel* p = new GLUI_Panel(pai, "Visualizacao");
 
-    new GLUI_Checkbox(p, "Mostrar piso (mesa)", &c.mostrarPiso, ID_REDESENHAR, aoMudarControle);
-    new GLUI_Checkbox(p, "Mostrar eixos", &c.mostrarEixos, ID_REDESENHAR, aoMudarControle);
     new GLUI_Button(p, "Resetar camera", ID_RESETAR_CAMERA, aoMudarControle);
     new GLUI_StaticText(p, "Mouse: arrastar = girar");
     new GLUI_StaticText(p, "Roda/botao do meio = zoom");
@@ -469,9 +435,6 @@ void atualizarInterface()
     rotuloTextura->set_text(("Textura: " + encurtar(app.texturaObjeto.valida()
                                                         ? app.texturaObjeto.descricao()
                                                         : std::string("nenhuma"), 26)).c_str());
-    rotuloAmbiente->set_text(("Ambiente: " + encurtar(app.mapaAmbiente.valida()
-                                                          ? app.mapaAmbiente.descricao()
-                                                          : std::string("estudio (padrao)"), 26)).c_str());
     rotuloStatus->set_text(encurtar(app.mensagem(), 44).c_str());
 
     for (const RotuloSlider& r : rotulosSliders) {

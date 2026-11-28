@@ -160,21 +160,6 @@ void Visualizacao::desenharPiso()
     glDisable(GL_TEXTURE_2D);
 }
 
-void Visualizacao::desenharEixos()
-{
-    glDisable(GL_LIGHTING);
-    glLineWidth(2.0f);
-
-    glBegin(GL_LINES);
-    glColor3f(0.9f, 0.2f, 0.2f); glVertex3f(0, 0, 0); glVertex3f(1.5f, 0, 0);
-    glColor3f(0.2f, 0.8f, 0.2f); glVertex3f(0, 0, 0); glVertex3f(0, 1.5f, 0);
-    glColor3f(0.2f, 0.4f, 1.0f); glVertex3f(0, 0, 0); glVertex3f(0, 0, 1.5f);
-    glEnd();
-
-    glLineWidth(1.0f);
-    glEnable(GL_LIGHTING);
-}
-
 void Visualizacao::desenharMarcadoresLuz(const Configuracao& config)
 {
     glDisable(GL_LIGHTING);
@@ -212,15 +197,15 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
 {
     const float alfa = std::clamp(config.opacidade, 0.0f, 1.0f);
 
-    // Cor do material: solida usa a cor escolhida; textura e reflexao usam
-    // branco para que as cores da imagem aparecam sem tingimento.
+    // Cor do material: solida usa cor monocromatica padrao; textura e reflexao
+    // usam branco para que as cores da imagem aparecam sem tingimento.
     float difusa[4] = {1.0f, 1.0f, 1.0f, alfa};
     if (config.modoSuperficie == SUPERFICIE_SOLIDA) {
-        difusa[0] = config.corObjeto[0];
-        difusa[1] = config.corObjeto[1];
-        difusa[2] = config.corObjeto[2];
+        difusa[0] = 0.80f;
+        difusa[1] = 0.38f;
+        difusa[2] = 0.22f;
     }
-    definirMaterial(difusa, config.intensidadeEspecular, config.brilho);
+    definirMaterial(difusa, 0.85f, config.brilho);
     ultimoQuadro.brilho = config.brilho;
 
     glFrontFace(GL_CCW);
@@ -321,12 +306,7 @@ void Visualizacao::desenhar(const Configuracao& config,
     configurarLuzes(config);
 
     // 1) Elementos opacos.
-    if (config.mostrarPiso) {
-        desenharPiso();
-    }
-    if (config.mostrarEixos) {
-        desenharEixos();
-    }
+    desenharPiso();
     if (config.mostrarLuzes) {
         desenharMarcadoresLuz(config);
     }
