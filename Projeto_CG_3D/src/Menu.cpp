@@ -401,15 +401,12 @@ void criarInterface()
 
     criarPainelArquivo(painel);
     criarPainelIluminacao(painel);
-    criarPainelSombreamento(painel);
 
     new GLUI_Column(painel, true);
 
+    criarPainelSombreamento(painel);
     criarPainelMaterial(painel);
     criarPainelSuperficie(painel);
-
-    new GLUI_Column(painel, true);
-
     criarPainelVisualizacao(painel);
 
     rotuloStatus = new GLUI_StaticText(painel, "");

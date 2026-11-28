@@ -130,9 +130,12 @@ void abrirNavegadorGLUI(TipoArquivo tipo, RetornoArquivo retorno)
 {
     const int janelaAnterior = glutGetWindow();
 
-    if (janela == nullptr) {
-        // Comeca na pasta de modelos/texturas do projeto.
+    if (janela == nullptr || tipo != tipoAtual) {
+        // Comeca na pasta de modelos/texturas do projeto sempre que abrir ou trocar o tipo.
         mudarPasta(caminhoDoProjeto(tipo == TipoArquivo::ModeloOBJ ? "modelos" : "texturas"));
+    }
+
+    if (janela == nullptr) {
         criarJanela();
     }
 
