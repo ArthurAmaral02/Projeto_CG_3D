@@ -54,7 +54,6 @@
     <ClCompile Include="..\src\Aplicacao.cpp" />
     <ClCompile Include="..\src\ArquivoOBJ.cpp" />
     <ClCompile Include="..\src\AutoTeste.cpp" />
-    <ClCompile Include="..\src\Bezier.cpp" />
     <ClCompile Include="..\src\Camera.cpp" />
     <ClCompile Include="..\src\Caminhos.cpp" />
     <ClCompile Include="..\src\CoordenadasTextura.cpp" />
@@ -73,7 +72,6 @@
     <ClInclude Include="..\include\Aplicacao.h" />
     <ClInclude Include="..\include\ArquivoOBJ.h" />
     <ClInclude Include="..\include\AutoTeste.h" />
-    <ClInclude Include="..\include\Bezier.h" />
     <ClInclude Include="..\include\Camera.h" />
     <ClInclude Include="..\include\Caminhos.h" />
     <ClInclude Include="..\include\Configuracao.h" />
@@ -85,7 +83,6 @@
     <ClInclude Include="..\include\Menu.h" />
     <ClInclude Include="..\include\OpenGL.h" />
     <ClInclude Include="..\include\OrdenacaoProfundidade.h" />
-    <ClInclude Include="..\include\Ponto.h" />
     <ClInclude Include="..\include\Textura.h" />
     <ClInclude Include="..\include\Transformacoes.h" />
     <ClInclude Include="..\include\Vetor.h" />

@@ -52,7 +52,6 @@
   <ItemGroup>
     <ClCompile Include="..\tests\testes.cpp" />
     <ClCompile Include="..\src\ArquivoOBJ.cpp" />
-    <ClCompile Include="..\src\Bezier.cpp" />
     <ClCompile Include="..\src\Caminhos.cpp" />
     <ClCompile Include="..\src\CoordenadasTextura.cpp" />
     <ClCompile Include="..\src\Imagem.cpp" />

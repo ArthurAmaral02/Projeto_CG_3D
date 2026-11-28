@@ -10,9 +10,7 @@
 //  - "v" (vertices), "vt" (coordenadas de textura) e "f" (faces com qualquer
 //    numero de lados, triangulados em leque; formatos v, v/vt, v//vn, v/vt/vn
 //    e indices negativos);
-//  - "mtllib": procura a textura difusa (map_Kd) do material;
-//  - arquivos 2D do projeto original (apenas pontos de controle, sem faces)
-//    sao convertidos em tubos 3D ao longo das curvas de Bezier.
+//  - "mtllib": procura a textura difusa (map_Kd) do material.
 // As normais "vn" do arquivo sao ignoradas: o programa calcula normais por
 // face (flat) e normais medias por vertice (smooth).
 //

@@ -337,17 +337,6 @@ void definirEtapas()
         verificar(app.salvarModelo(saida) && arquivoExiste(saida), "Salvar OBJ transformado");
     });
 
-    // --- Desenhos 2D do projeto original viram tubos 3D ---------------------
-    etapas.push_back([] {
-        const bool ok = app.carregarModelo(caminhoDoProjeto("desenhos/mario.obj"));
-        configuracaoPadrao();
-        app.config.modoSuperficie = SUPERFICIE_REFLEXAO;
-        capturar("21_mario_bezier_3d");
-        verificar(ok && app.malha.triangulos.size() > 1600,
-                  "Desenho Bezier 2D original (mario.obj) convertido em malha 3D",
-                  std::to_string(app.malha.triangulos.size()) + " triangulos");
-    });
-
     // --- Cena final de demonstracao ----------------------------------------
     etapas.push_back([] {
         app.carregarModelo(caminhoDoProjeto("modelos/bule.obj"));

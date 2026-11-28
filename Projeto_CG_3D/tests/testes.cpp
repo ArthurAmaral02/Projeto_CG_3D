@@ -2,7 +2,6 @@
 // Executar: "make testes" (Linux/Docker) ou scripts\windows.ps1 -Acao testes.
 
 #include "ArquivoOBJ.h"
-#include "Bezier.h"
 #include "Caminhos.h"
 #include "CoordenadasTextura.h"
 #include "Imagem.h"
@@ -209,29 +208,6 @@ void testeModelos()
     checar(nomeArquivo(spot.arquivoTextura) == "spot.png", "textura associada (spot.png) encontrada");
 }
 
-void testeBezierLegado()
-{
-    checar(perto(bezierCubica({0, 0}, {0, 1}, {1, 1}, {1, 0}, 0.5).x, 0.5) &&
-               perto(bezierCubica({0, 0}, {0, 1}, {1, 1}, {1, 0}, 0.5).y, 0.75),
-           "bezier cubica em t = 0.5");
-
-    // Grupos 3n+1 sao curvas independentes; caso contrario, uma curva encadeada.
-    const std::vector<std::vector<Ponto>> independentes = {
-        {{0, 0}, {1, 0}, {2, 0}, {3, 0}}, {{0, 1}, {1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {6, 1}}};
-    checar(organizarCurvas(independentes).size() == 2, "grupos 3n+1 => curvas independentes");
-    const std::vector<std::vector<Ponto>> encadeados = {{{0, 0}, {1, 0}}, {{2, 0}, {3, 0}, {4, 0}}};
-    const auto unica = organizarCurvas(encadeados);
-    checar(unica.size() == 1 && unica[0].size() == 4, "grupos irregulares => curva unica (como no 2D)");
-
-    Malha rosa, mario;
-    std::string msg;
-    checar(carregarObj(caminhoDoProjeto("desenhos/rosa.obj"), rosa, msg), "rosa.obj (2D) carregado");
-    checar(rosa.triangulos.size() > 1000 && rosa.possuiCoordTextura(), "rosa convertida em tubos 3D com vt");
-    checar(rosa.maximo.z > 0.0f && rosa.minimo.z < 0.0f, "tubos tem volume em Z");
-    checar(carregarObj(caminhoDoProjeto("desenhos/mario.obj"), mario, msg) && mario.triangulos.size() > 1600,
-           "mario.obj (2D) convertido em malha 3D");
-}
-
 void testeOrdenacao()
 {
     // Tres triangulos em z = -1, -5 e -3 (camera na origem olhando para -z).
@@ -316,7 +292,6 @@ int main(int, char** argv)
         {"Normais em costuras de UV", testeCosturaUV},
         {"Coordenadas de textura", testeCoordenadasTextura},
         {"Modelos do projeto", testeModelos},
-        {"Bezier 2D -> 3D", testeBezierLegado},
         {"Ordenacao por profundidade", testeOrdenacao},
         {"Imagens e filtros", testeImagens},
         {"Salvar OBJ", testeSalvarOBJ},

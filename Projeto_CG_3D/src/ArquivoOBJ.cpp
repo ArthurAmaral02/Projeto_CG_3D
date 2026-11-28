@@ -1,8 +1,6 @@
 #include "ArquivoOBJ.h"
 
-#include "Bezier.h"
 #include "Caminhos.h"
-#include "Ponto.h"
 
 #include <cstdlib>
 #include <fstream>
@@ -128,7 +126,6 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
     Malha nova;
     nova.nome = nomeArquivo(caminho);
 
-    std::vector<std::vector<Ponto>> gruposControle(1);  // para arquivos 2D antigos
     std::string arquivoMtl;
     std::string linha;
     int numeroLinha = 0;
@@ -142,15 +139,11 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
 
         if (tipo == "v") {
             Vetor3 p;
-            if (!(leitor >> p.x >> p.y)) {
+            if (!(leitor >> p.x >> p.y >> p.z)) {
                 mensagem = "Vertice invalido na linha " + std::to_string(numeroLinha);
                 return false;
             }
-            if (!(leitor >> p.z)) {
-                p.z = 0.0f;  // arquivos 2D do projeto original
-            }
             nova.vertices.push_back(p);
-            gruposControle.back().push_back(Ponto{p.x, p.y});
         }
         else if (tipo == "vt") {
             Vetor2 t;
@@ -191,25 +184,11 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
         else if (tipo == "mtllib") {
             arquivoMtl = removerEspacos(linha.substr(linha.find("mtllib") + 6));
         }
-        else if (tipo == "o" || tipo == "g" || (!tipo.empty() && tipo[0] == '#')) {
-            // Novo grupo de pontos de controle (so importa para arquivos 2D).
-            if (!gruposControle.back().empty()) {
-                gruposControle.emplace_back();
-            }
-        }
     }
 
     if (nova.triangulos.empty()) {
-        // Arquivo do projeto 2D: pontos de controle de curvas de Bezier.
-        const auto curvas = organizarCurvas(gruposControle);
-
-        if (curvas.empty()) {
-            mensagem = "O arquivo nao possui faces nem curvas de Bezier: " + caminho;
-            return false;
-        }
-
-        gerarMalhaTubular(curvas, nova);
-        nova.nome += " (curvas Bezier -> tubos 3D)";
+        mensagem = "O arquivo nao possui faces triangulaveis: " + caminho;
+        return false;
     }
 
     if (!arquivoMtl.empty()) {
