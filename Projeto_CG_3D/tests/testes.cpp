@@ -96,6 +96,12 @@ void testeLeituraOBJ()
                msg.find("linha 3") != std::string::npos,
            "indice invalido gera erro com numero da linha");
     checar(!carregarObj(caminhoDoProjeto("build/nao_existe.obj"), erro, msg), "arquivo inexistente gera erro");
+
+    Malha bomComentario;
+    const char* objBom = "\xEF\xBB\xBFv 0 0 0 # p0\nv 1 0 0\nv 0 1 0\nf 1 2 3 # face\n";
+    checar(carregarObj(arquivoTemporario("teste_bom.obj", objBom), bomComentario, msg) &&
+               bomComentario.triangulos.size() == 1,
+           "aceita BOM UTF-8 e comentarios inline");
 }
 
 void testeCosturaUV()

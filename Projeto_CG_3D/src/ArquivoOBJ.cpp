@@ -133,6 +133,18 @@ bool carregarObj(const std::string& caminho, Malha& malha, std::string& mensagem
     while (std::getline(arquivo, linha)) {
         ++numeroLinha;
 
+        if (numeroLinha == 1 && linha.size() >= 3 &&
+            static_cast<unsigned char>(linha[0]) == 0xEF &&
+            static_cast<unsigned char>(linha[1]) == 0xBB &&
+            static_cast<unsigned char>(linha[2]) == 0xBF) {
+            linha.erase(0, 3);
+        }
+
+        const std::size_t comentario = linha.find('#');
+        if (comentario != std::string::npos) {
+            linha.resize(comentario);
+        }
+
         std::istringstream leitor(linha);
         std::string tipo;
         leitor >> tipo;
