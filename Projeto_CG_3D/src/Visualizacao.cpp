@@ -38,9 +38,8 @@ void Visualizacao::inicializar()
     // Modelo de iluminacao de Phong do pipeline fixo.
     const float ambienteGlobal[4] = {0.10f, 0.10f, 0.11f, 1.0f};
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, ambienteGlobal);
-    glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);  // especular com observador real
-    glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);      // malhas abertas (ex.: bule)
-    // Especular somada depois da textura: o brilho nao e escurecido por ela.
+    glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE); 
+    glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);      
     glLightModeli(GL_LIGHT_MODEL_COLOR_CONTROL, GL_SEPARATE_SPECULAR_COLOR);
 
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
@@ -212,8 +211,9 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
 
     glFrontFace(GL_CCW);
 
-    // Sombreamento: flat usa a normal da face; smooth usa normais medias por
-    // vertice interpoladas (Gouraud).
+
+    glPolygonMode(GL_FRONT_AND_BACK, config.mostrarMalha ? GL_LINE : GL_FILL);
+
     const bool flat = config.sombreamento == SOMBREAMENTO_FLAT;
     glShadeModel(flat ? GL_FLAT : GL_SMOOTH);
     ultimoQuadro.modeloSombreamento = flat ? GL_FLAT : GL_SMOOTH;
@@ -234,8 +234,6 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
         ultimoQuadro.texturaAtiva = true;
     }
     else if (usarReflexao) {
-        // Mapeamento de reflexao: as coordenadas vem do vetor refletido no
-        // espaco da camera (GL_SPHERE_MAP), simulando um metal espelhado.
         glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, mapaAmbiente.identificador());
         glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
@@ -248,8 +246,6 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
     const GLsizei cantos = static_cast<GLsizei>(posicoes.size() / 3);
 
     if (alfa < 0.999f) {
-        // Transparencia: mistura alfa, sem escrita no depth buffer e com os
-        // triangulos ordenados de tras para frente a cada quadro.
         double modelView[16];
         glGetDoublev(GL_MODELVIEW_MATRIX, modelView);
         ordenarTriangulosPorProfundidade(posicoes, modelView, indicesOrdenados);
@@ -283,6 +279,7 @@ void Visualizacao::desenharObjeto(const Configuracao& config,
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_NORMAL_ARRAY);
     glDisableClientState(GL_VERTEX_ARRAY);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glFrontFace(GL_CCW);
 }
 

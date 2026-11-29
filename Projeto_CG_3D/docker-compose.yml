@@ -43,7 +43,10 @@ services:
 
     # Compila o que mudou e abre o visualizador (modelos e texturas sao
     # escolhidos pela interface, botao "Abrir OBJ...").
+    # O "rm -f" evita reaproveitar um executável ligado no host: a FreeGLUT do
+    # host (libglut.so.3) e diferente da do container (libglut.so.3.12), e a
+    # pasta do projeto e compartilhada pelo volume.
     # Testes sem janela (nao precisam de servidor X no host):
     #   docker compose run --rm app make testes
     #   docker compose run --rm app make autoteste
-    command: sh -c "make -j$$(nproc) && ./visualizador3d"
+    command: sh -c "rm -f ./visualizador3d && make -j$$(nproc) && ./visualizador3d"

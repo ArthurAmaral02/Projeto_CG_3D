@@ -37,6 +37,7 @@ struct Configuracao {
     float brilho = 48.0f;                // expoente especular (shininess) 1..128
 
     int mostrarLuzes = 1;
+    int mostrarMalha = 0;  // 1 = desenhar so as arestas dos triangulos (wireframe)
 };
 
 #endif

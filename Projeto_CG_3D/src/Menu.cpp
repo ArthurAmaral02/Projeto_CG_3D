@@ -37,6 +37,7 @@ enum OpcaoMenu {
     MENU_SOLIDO,
     MENU_TEXTURA,
     MENU_REFLEXAO,
+    MENU_MALHA,
     MENU_LUZ_1,
     MENU_LUZ_2,
     MENU_RESETAR_CAMERA,
@@ -273,6 +274,11 @@ void menuCallback(int opcao)
             }
             break;
         case MENU_REFLEXAO:  c.modoSuperficie = SUPERFICIE_REFLEXAO; break;
+        case MENU_MALHA:
+            c.mostrarMalha = !c.mostrarMalha;
+            aplicacao().informar(c.mostrarMalha ? "Malha de triangulos: ligada (wireframe)."
+                                                : "Malha de triangulos: desligada.");
+            break;
         case MENU_LUZ_1:     c.luzes[0].ligada = !c.luzes[0].ligada; break;
         case MENU_LUZ_2:     c.luzes[1].ligada = !c.luzes[1].ligada; break;
         case MENU_RESETAR_CAMERA: aplicacao().camera.resetar(); break;
@@ -390,6 +396,7 @@ void criarMenu()
     glutCreateMenu(menuCallback);
     glutAddSubMenu("Sombreamento", sombreamento);
     glutAddSubMenu("Superficie", superficie);
+    glutAddMenuEntry("Mostrar malha (wireframe)", MENU_MALHA);
     glutAddMenuEntry("Ligar/desligar luz 1", MENU_LUZ_1);
     glutAddMenuEntry("Ligar/desligar luz 2", MENU_LUZ_2);
     glutAddMenuEntry("Resetar camera", MENU_RESETAR_CAMERA);
